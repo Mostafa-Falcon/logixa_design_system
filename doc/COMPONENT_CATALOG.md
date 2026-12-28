@@ -2,7 +2,7 @@
 
 This index is generated from `example/lib/component_catalog.dart`. It is a navigation aid and usage starting point, not a substitute for the full constructor/API reference.
 
-**Catalog entries:** 139
+**Catalog entries:** 142
 
 Full per-entry API reference: [Component API Reference](COMPONENT_API_REFERENCE.md). Audit and source-extraction notes: [Component API Audit](COMPONENT_API_AUDIT.md).
 
@@ -147,3 +147,6 @@ Full per-entry API reference: [Component API Reference](COMPONENT_API_REFERENCE.
 | **LxChip** — Standalone interactive, selectable, and removable chip/tag component. | Actions | `lib/src/widgets/lx_chip.dart` | `LxChip(label: 'Active', selected: true, onTap: toggle)` |
 | **LxImageGallery** — Responsive image grid with built-in zoomable, keyboard-navigable fullscreen lightbox. | Identity & Content | `lib/src/widgets/lx_image_gallery.dart` | `LxImageGallery(items: galleryItems)` |
 | **LxSliverList** — Virtualized sliver list with built-in skeleton loading, empty/error states, and infinite scroll. | Data & Analytics | `lib/src/widgets/lx_sliver_list.dart` | `LxSliverList<T>(items: items, itemBuilder: (context, item, i) => tile)` |
+| **LxStepper** — Multi-step progress indicator with clickable steps, animated connectors and error/skipped states. | Navigation | `lib/src/widgets/lx_stepper.dart` | `LxStepper(currentIndex: step, onStepTapped: select, steps: steps)` |
+| **LxMentionField** — Text field with @mention autocomplete overlay and keyboard navigation. | Inputs | `lib/src/widgets/lx_mention_field.dart` | `LxMentionField(controller: c, mentions: users, onMentionSelected: pick)` |
+| **LxReorderableList** — Drag-and-drop reorderable list with grab handles, keyboard move actions and optional undo. | Data & Analytics | `lib/src/widgets/lx_reorderable_list.dart` | `LxReorderableList<T>(items: items, onReorder: reorder, itemBuilder: row)` |

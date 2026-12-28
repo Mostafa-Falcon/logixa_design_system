@@ -1,6 +1,6 @@
 # Component API Reference
 
-Generated reference for 139 catalog records. Constructor declarations are copied from source when a matching public class constructor can be identified. Group/family records link to their source module and are not falsely represented as one widget API.
+Generated reference for 142 catalog records. Constructor declarations are copied from source when a matching public class constructor can be identified. Group/family records link to their source module and are not falsely represented as one widget API.
 
 - [LxButton](component_api/lxbutton.md) — Actions
 - [LxCard](component_api/lxcard.md) — Surfaces
@@ -141,3 +141,6 @@ Generated reference for 139 catalog records. Constructor declarations are copied
 - [LxChip](component_api/lxchip.md) — Actions
 - [LxImageGallery](component_api/lximagegallery.md) — Identity & Content
 - [LxSliverList](component_api/lxsliverlist.md) — Data & Analytics
+- [LxStepper](component_api/lxstepper.md) — Navigation
+- [LxMentionField](component_api/lxmentionfield.md) — Inputs
+- [LxReorderableList](component_api/lxreorderablelist.md) — Data & Analytics

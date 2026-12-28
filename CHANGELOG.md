@@ -1,3 +1,11 @@
+## 1.3.0 — Stepper, mention field, reorderable list and a working API-doc generator
+
+- **LxStepper** — Token-aware multi-step progress indicator (horizontal/vertical) with clickable steps, animated connectors, active/completed/error/skipped states, compact mode and full semantics (`lib/src/widgets/lx_stepper.dart`, exported).
+- **LxMentionField** — Text field with `@mention` autocomplete overlay: filters as you type, supports custom trigger characters, keyboard navigation (arrow keys, Enter/Tab, Escape) and OS-safe anchor placement (`lib/src/widgets/lx_mention_field.dart`, exported).
+- **LxReorderableList<T>** — Drag-and-drop reorderable list with grab handles, lifted drag proxy shadows, Ctrl+ArrowUp/Down keyboard moves, optional undo snackbar and empty placeholder (`lib/src/widgets/lx_reorderable_list.dart`, exported).
+- **Component catalog** — 3 new entries (139 → 142) with generated API pages; `scripts/generate_component_api.py` was repaired (its `main()` loop body had been truncated, so the script silently produced stale output) and now regenerates all 142 reference pages.
+- **Coverage** — `test/stepper_mention_reorder_test.dart` adds 12 widget tests; package suite **333/333** passing, `dart analyze` clean, release audit 39/39.
+
 ## 1.2.0 — Virtualized lists, gallery lightbox, chips, tooltips and 4 new widgets
 
 - **LxTooltip** — Token-aware tooltip with optional keyboard shortcut hint and high-contrast styling (`lib/src/widgets/lx_tooltip.dart`, exported).

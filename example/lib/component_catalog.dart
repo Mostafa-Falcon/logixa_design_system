@@ -991,5 +991,26 @@ class LxComponentCatalog {
       'lx_sliver_list.dart',
       'LxSliverList<T>(items: items, itemBuilder: (context, item, i) => tile)',
     ),
+    LxComponentInfo(
+      'LxStepper',
+      'Navigation',
+      'Multi-step progress indicator with clickable steps, animated connectors and error/skipped states.',
+      'lx_stepper.dart',
+      'LxStepper(currentIndex: step, onStepTapped: select, steps: steps)',
+    ),
+    LxComponentInfo(
+      'LxMentionField',
+      'Inputs',
+      'Text field with @mention autocomplete overlay and keyboard navigation.',
+      'lx_mention_field.dart',
+      'LxMentionField(controller: c, mentions: users, onMentionSelected: pick)',
+    ),
+    LxComponentInfo(
+      'LxReorderableList',
+      'Data & Analytics',
+      'Drag-and-drop reorderable list with grab handles, keyboard move actions and optional undo.',
+      'lx_reorderable_list.dart',
+      'LxReorderableList<T>(items: items, onReorder: reorder, itemBuilder: row)',
+    ),
   ];
 }

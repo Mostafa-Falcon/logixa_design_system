@@ -255,6 +255,123 @@ def main() -> None:
 
     with_ctors = 0
     with_functions = 0
+
+    for name, category, description, file_name, example in entries:
+        src, relative = resolve_source(file_name)
+        content = _read_with_parts(src)
+        clean_name = name.split(" / ")[0]
+        signatures: list[tuple[str, str]] = []
+        first = extract_constructor(content, clean_name)
+        if first:
+            signatures.append((clean_name, first))
+        else:
+            class_names = re.findall(
+                r"\bclass\s+([A-Z][A-Za-z0-9_]*)\b[^\{]*\{", content
+            )
+            for class_name in dict.fromkeys(class_names):
+                extracted = extract_constructor(content, class_name)
+                if extracted:
+                    signatures.append((class_name, extracted))
+        declarations: list[tuple[str, str]] = []
+        if not signatures:
+            for identifier in MANUAL_API_NAMES.get(file_name, []):
+                declaration = extract_named_declaration(content, identifier)
+                if declaration:
+                    declarations.append((identifier, declaration))
+
+        slug = slugify(name)
+        out = [
+            f"# {name}",
+            "",
+            f"**Category:** {category}  ",
+            f"**Description:** {description}  ",
+            f"**Source:** `{relative}`  ",
+            "",
+            "## Usage",
+            "",
+            "```dart",
+            example,
+            "```",
+            "",
+        ]
+        if signatures:
+            out += ["## Public constructor declarations (source extracts)", ""]
+            for class_name, signature in signatures:
+                out += [f"### `{class_name}`", "", "```dart", signature, "```", ""]
+            out += [
+                "> Declarations are extracted from the current source file. Consult "
+                "the source for inherited members, enum values, callbacks, typedefs, "
+                "generic constraints, and implementation-specific behavior.",
+                "",
+            ]
+        elif declarations:
+            out += ["## Public API declarations (source extracts)", ""]
+            for identifier, declaration in declarations:
+                out += [f"### `{identifier}`", "", "```dart", declaration, "```", ""]
+            out += [
+                "> Function/static API declarations are extracted from the source "
+                "module. Consult the source for related types and behavior.",
+                "",
+            ]
+        else:
+            out += [
+                "## API scope",
+                "",
+                "This catalog record represents a helper, type, or grouped module. No "
+                f"public constructor or function signature was safely identified in "
+                f"`{file_name}`; consult the linked source for its declarations. No "
+                "API signature is fabricated.",
+                "",
+            ]
+        out += [
+            "## Source file",
+            "",
+            f"[`{file_name}`](../../{relative})",
+            "",
+        ]
+        (API_DIR / f"{slug}.md").write_text("\n".join(out), encoding="utf-8")
+
+        index.append(f"- [{name}](component_api/{slug}.md) — {category}")
+        safe_desc = description.replace("|", "\\|")
+        safe_example = example.replace("|", "\\|")
+        table.append(
+            f"| **{name}** — {safe_desc} | {category} | "
+            f"`{relative}` | `{safe_example}` |"
+        )
+        if signatures:
+            with_ctors += 1
+        elif declarations:
+            with_functions += 1
+
+    (ROOT / "doc" / "COMPONENT_API_REFERENCE.md").write_text(
+        "\n".join(index) + "\n", encoding="utf-8"
+    )
+    (ROOT / "doc" / "COMPONENT_CATALOG.md").write_text(
+        "\n".join(table) + "\n", encoding="utf-8"
+    )
+    (ROOT / "doc" / "COMPONENT_API_AUDIT.md").write_text(
+        f"""# Component API Documentation Audit
+
+- Catalog records: {len(entries)}
+- Individual reference pages: {len(entries)}
+- Pages containing extracted public constructors: {with_ctors}
+- Pages containing extracted top-level/static API declarations: {with_functions}
+- Pages with no safely identified constructor or function declaration: {len(entries) - with_ctors - with_functions}
+
+Declarations are extracted from the source module associated with each catalog
+record. Group/helper modules can contain several declarations. This is a
+source-indexed API reference, not generated DartDoc. A final API audit still
+requires `dart doc`, analyzer validation, and manual confirmation of
+inherited/overridden members and generic constraints on the supported Dart SDK.
+""",
+        encoding="utf-8",
+    )
+    print(
+        f"entries {len(entries)} pages {len(entries)} "
+        f"constructors {with_ctors} functions {with_functions}"
+    )
+
+
 def _read_with_parts(src: Path, seen: set[Path] | None = None) -> str:
     if not src.exists():
         return ""
