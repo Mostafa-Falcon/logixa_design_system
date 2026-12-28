@@ -30,3 +30,7 @@ packages/**/coverage/
 # Local AI assistant session data
 .workbuddy-ai/
 .vscode/
+
+# Dart lockfiles are not committed for library packages.
+pubspec.lock
+example/pubspec.lock
