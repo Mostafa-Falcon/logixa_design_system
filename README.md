@@ -344,7 +344,7 @@ Hosted CI (Flutter 3.47/3.50 matrix), the Flutter Web release build and the Next
 Developed with ❤️ by **Logixa Digital Systems**
 
 - **Lead Architect & Creator**: Eng. Mostafa Mousa (أبو رحيم / Abu Raheem)
-- **Official Showcase & Web Demo**: [logixa-lx.vercel.app](https://logixa-lx.vercel.app/)
+- **Official Showcase & Web Demo**: [logixa-ds.vercel.app](https://logixa-ds.vercel.app/)
 - **pub.dev**: [pub.dev/packages/logixa_design_system](https://pub.dev/packages/logixa_design_system)
 
 ## Like it? Get in touch
@@ -353,7 +353,7 @@ If `logixa_design_system` helps your project, please give the package a **like o
 
 - **Like on pub.dev**: [pub.dev/packages/logixa_design_system](https://pub.dev/packages/logixa_design_system)
 - **Comments, issues or ideas**: [github.com/Mostafa-Falcon/logixa_design_system/issues](https://github.com/Mostafa-Falcon/logixa_design_system/issues)
-- **Contact the team**: [logixa-lx.vercel.app](https://logixa-lx.vercel.app/)
+- **Contact the team**: [logixa-ds.vercel.app](https://logixa-ds.vercel.app/)
 
 Feedback is always welcome — report a bug, request a feature, or tell us how you use the package.
 
