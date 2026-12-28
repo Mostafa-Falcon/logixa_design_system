@@ -1,0 +1,62 @@
+{
+  "$schema": "urn:logixa:design-tokens:1.0.0",
+  "schemaVersion": "1.0.0",
+  "name": "Logixa Default",
+  "tokens": {
+    "color": {
+      "brand": {
+        "primary": "#2563EB",
+        "primaryDark": "#1D4ED8",
+        "accent": "#06B6D4"
+      },
+      "surface": {
+        "background": "#F4F7FB",
+        "default": "#FFFFFF",
+        "border": "#E2E8F0"
+      },
+      "text": {
+        "primary": "#0F172A",
+        "secondary": "#475569",
+        "muted": "#94A3B8"
+      },
+      "semantic": {
+        "success": "#10B981",
+        "warning": "#F59E0B",
+        "danger": "#EF4444"
+      },
+      "action": {
+        "primary": "{color.brand.primary}"
+      }
+    },
+    "spacing": {
+      "xs": 4,
+      "sm": 8,
+      "md": 16,
+      "lg": 20,
+      "xl": 28,
+      "xxl": 36,
+      "compact": "{spacing.sm}"
+    },
+    "radius": {
+      "xs": 4,
+      "sm": 8,
+      "md": 12,
+      "lg": 16,
+      "xl": 20,
+      "pill": 999
+    },
+    "typography": {
+      "fontFamily": "Inter",
+      "arabicFontFamily": "Cairo",
+      "bodySize": 14,
+      "labelSize": 12,
+      "headingSize": 24
+    },
+    "motion": {
+      "enabled": true,
+      "fastMs": 120,
+      "normalMs": 220,
+      "slowMs": 320
+    }
+  }
+}

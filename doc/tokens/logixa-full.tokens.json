@@ -1,0 +1,97 @@
+{
+  "$schema": "urn:logixa:design-tokens:1.0.0",
+  "schemaVersion": "1.0.0",
+  "name": "Logixa Full Theme Fixture",
+  "tokens": {
+    "color": {
+      "brand": {
+        "primary": "#2563EB",
+        "primaryDark": "#1D4ED8",
+        "accent": "#06B6D4"
+      },
+      "surface": {
+        "background": "#F4F7FB",
+        "default": "#FFFFFF",
+        "border": "#E2E8F0"
+      },
+      "text": {
+        "primary": "#0F172A",
+        "secondary": "#475569",
+        "muted": "#94A3B8"
+      },
+      "semantic": {
+        "success": "#10B981",
+        "warning": "#F59E0B",
+        "danger": "#EF4444"
+      },
+      "on": {
+        "primary": "#FFFFFF",
+        "danger": "#FFFFFF"
+      },
+      "action": {
+        "primary": "{color.brand.primary}"
+      },
+      "alert": {
+        "danger": "{color.semantic.danger}",
+        "onDanger": "{color.on.danger}"
+      },
+      "extended": {
+        "primaryDark": "{color.brand.primaryDark}",
+        "accent": "{color.brand.accent}",
+        "background": "{color.surface.background}",
+        "surface": "{color.surface.default}",
+        "border": "{color.surface.border}",
+        "textPrimary": "{color.text.primary}",
+        "textSecondary": "{color.text.secondary}",
+        "textMuted": "{color.text.muted}",
+        "success": "{color.semantic.success}",
+        "warning": "{color.semantic.warning}",
+        "danger": "{color.semantic.danger}",
+        "sidebarStart": "#0F172A",
+        "sidebarEnd": "#1E293B",
+        "surfaceElevated": "#FFFFFF",
+        "surfaceSubtle": "#EEF2F7",
+        "shadowColor": "#0F172A",
+        "highlightColor": "#FFFFFF",
+        "info": "#3B82F6",
+        "successSoft": "#D1FAE5",
+        "warningSoft": "#FEF3C7",
+        "dangerSoft": "#FEE2E2",
+        "infoSoft": "#DBEAFE",
+        "brightness": "light"
+      }
+    },
+    "spacing": {
+      "xs": 4,
+      "sm": 8,
+      "md": 16,
+      "lg": 20,
+      "xl": 28,
+      "xxl": 36,
+      "compact": "{spacing.sm}"
+    },
+    "radius": {
+      "xs": 4,
+      "sm": 8,
+      "md": 12,
+      "lg": 16,
+      "xl": 20,
+      "xxl": 28,
+      "pill": 999,
+      "card": "{radius.lg}"
+    },
+    "typography": {
+      "fontFamily": "Inter",
+      "arabicFontFamily": "Cairo",
+      "bodySize": 14,
+      "labelSize": 12,
+      "headingSize": 24
+    },
+    "motion": {
+      "enabled": true,
+      "fastMs": 120,
+      "normalMs": 220,
+      "slowMs": 320
+    }
+  }
+}

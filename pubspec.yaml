@@ -1,0 +1,35 @@
+name: logixa_design_system
+version: 1.2.0
+license: MIT
+homepage: https://logixa-lx.vercel.app/
+documentation: https://logixa-lx.vercel.app/
+issue_tracker: https://github.com/Mostafa-Falcon/logixa_design_system/issues
+repository: https://github.com/Mostafa-Falcon/logixa_design_system
+
+description: >-
+  Brand-aware responsive Flutter design system with RTL, adaptive shells,
+  ERP tables, motion and 130+ widgets.
+topics:
+  - design-system
+  - ui
+  - widgets
+  - erp
+  - rtl
+
+environment:
+  sdk: ^3.13.0
+  flutter: ">=3.47.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  google_fonts: ^9.0.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  very_good_analysis: ^8.0.0
+
+flutter:
+  uses-material-design: true
+

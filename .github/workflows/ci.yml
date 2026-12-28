@@ -1,0 +1,121 @@
+name: CI
+
+# One consolidated pipeline replacing the three overlapping workflows
+# (flutter.yml, flutter-ci.yml, quality-gates.yml) that previously ran in
+# parallel on every push.
+#
+# Gates:
+#   - Static repository audit (version identity, export targets, catalog paths)
+#   - Dart formatting + `flutter analyze --fatal-infos`
+#   - Package tests with coverage + golden baseline comparison
+#   - Example tests + Flutter Web release build
+#   - JavaScript core + React adapter tests, npm archive validation
+#   - Next.js showcase production build
+#   - `dart pub publish --dry-run` as a final archive gate
+
+on:
+  pull_request:
+  push:
+    branches: [main, master]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  repository-audit:
+    name: Repository integrity
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Static release audit
+        run: python scripts/validate_release.py
+      - name: JavaScript core tests and syntax
+        working-directory: packages/logixa-design-tokens
+        run: |
+          node --check src/index.js
+          node --test
+      - name: Link local core package for React tests
+        working-directory: packages/logixa-design-tokens-react
+        run: npm install --no-save --no-package-lock --ignore-scripts --no-audit --no-fund ../logixa-design-tokens
+      - name: React adapter tests and syntax
+        working-directory: packages/logixa-design-tokens-react
+        run: |
+          node --check src/index.js
+          node --test
+      - name: Verify publish archives
+        run: |
+          npm pack --dry-run ./packages/logixa-design-tokens
+          npm pack --dry-run ./packages/logixa-design-tokens-react
+
+  flutter:
+    name: Flutter ${{ matrix.flutter }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        # Minimum supported SDK plus the latest stable line.
+        flutter: ['3.47.0', '3.50.0']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ matrix.flutter }}
+          channel: stable
+          cache: true
+      - name: Verify SDK versions
+        run: |
+          flutter --version
+          dart --version
+      - name: Resolve Flutter package dependencies
+        run: flutter pub get
+      - name: Resolve example dependencies
+        working-directory: example
+        run: flutter pub get
+      - name: Check Dart formatting
+        run: dart format --output=none --set-exit-if-changed lib test example/lib example/test
+      - name: Analyze package
+        run: flutter analyze --fatal-infos
+      - name: Run package tests with coverage
+        run: flutter test --coverage
+      - name: Compare golden image baselines
+        # Baselines are pinned to the font faces bundled under test/fonts, so the
+        # rendered output is reproducible across machines. A failure here means
+        # a visual change was made without regenerating the baselines.
+        run: flutter test test/golden_baseline_test.dart
+      - name: Analyze example
+        working-directory: example
+        run: flutter analyze --fatal-infos
+      - name: Run example tests
+        working-directory: example
+        run: flutter test
+      - name: Build example for Web
+        working-directory: example
+        run: flutter build web --release
+      - name: Validate pub archive
+        run: dart pub publish --dry-run
+
+  nextjs-showcase:
+    name: Next.js production build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install showcase and local token packages
+        working-directory: packages/logixa-token-showcase
+        run: npm install --no-audit --no-fund
+      - name: Build production showcase
+        working-directory: packages/logixa-token-showcase
+        run: npm run build

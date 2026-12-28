@@ -1,0 +1,32 @@
+.dart_tool/
+build/
+example/.dart_tool/
+example/build/
+*.iml
+.idea/
+.flutter-plugins
+.flutter-plugins-dependencies
+coverage/
+
+example/windows/flutter/ephemeral/
+example/windows/x64/
+example/macos/Flutter/ephemeral/
+example/linux/flutter/ephemeral/
+
+# JavaScript workspace
+node_modules/
+packages/**/node_modules/
+packages/**/coverage/
+**/.dart_tool/
+**/build/
+.next/
+**/.next/
+.turbo/
+**/.turbo/
+**/node_modules/
+*.log
+*.zip
+
+# Local AI assistant session data
+.workbuddy-ai/
+.vscode/

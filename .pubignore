@@ -1,0 +1,35 @@
+# Exclude local build/cache artifacts from the published package archive.
+.dart_tool/
+build/
+example/.dart_tool/
+example/build/
+.idea/
+*.iml
+.github/
+*.zip
+.flutter-plugins
+.flutter-plugins-dependencies
+coverage/
+*.log
+
+# Generated platform tooling and native build output in the example app.
+example/windows/flutter/ephemeral/
+example/windows/x64/
+example/macos/Flutter/ephemeral/
+example/linux/flutter/ephemeral/
+.flutter-plugins-dependencies
+*.iml
+example/.flutter-plugins-dependencies
+
+# Cross-platform JavaScript workspace is maintained alongside, not inside, the Dart package.
+/packages/
+**/.dart_tool/
+**/build/
+**/coverage/
+**/.next/
+**/.turbo/
+**/node_modules/
+
+# Golden-test font fixtures are test-only tooling. They are bundled for local
+# and CI runs but must not ship to package consumers.
+/test/fonts/

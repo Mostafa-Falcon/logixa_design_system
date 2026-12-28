@@ -1,0 +1,143 @@
+# Component API Reference
+
+Generated reference for 139 catalog records. Constructor declarations are copied from source when a matching public class constructor can be identified. Group/family records link to their source module and are not falsely represented as one widget API.
+
+- [LxButton](component_api/lxbutton.md) — Actions
+- [LxCard](component_api/lxcard.md) — Surfaces
+- [LxInput](component_api/lxinput.md) — Forms
+- [LxDropdown](component_api/lxdropdown.md) — Forms
+- [LxAutocompleteField](component_api/lxautocompletefield.md) — Forms
+- [LxCheckbox](component_api/lxcheckbox.md) — Forms
+- [LxRadioGroup](component_api/lxradiogroup.md) — Forms
+- [LxSwitch](component_api/lxswitch.md) — Forms
+- [LxSegmentedControl](component_api/lxsegmentedcontrol.md) — Forms
+- [LxOtpInput](component_api/lxotpinput.md) — Forms
+- [LxTagInput](component_api/lxtaginput.md) — Forms
+- [LxDatePickerField](component_api/lxdatepickerfield.md) — Forms
+- [LxPinPad](component_api/lxpinpad.md) — Forms
+- [LxSpecializedInputs](component_api/lxspecializedinputs.md) — Forms
+- [LxFormScope](component_api/lxformscope.md) — Forms
+- [LxFormSection](component_api/lxformsection.md) — Forms
+- [LxShell](component_api/lxshell.md) — Navigation
+- [LxSidebar](component_api/lxsidebar.md) — Navigation
+- [LxNavbar](component_api/lxnavbar.md) — Navigation
+- [LxBottomNavBar](component_api/lxbottomnavbar.md) — Navigation
+- [LxTabs](component_api/lxtabs.md) — Navigation
+- [LxBreadcrumbs](component_api/lxbreadcrumbs.md) — Navigation
+- [LxCommandPalette](component_api/lxcommandpalette.md) — Navigation
+- [LxSearchBar](component_api/lxsearchbar.md) — Navigation
+- [LxPageRoute / LxScrollReveal](component_api/lxpageroute-lxscrollreveal.md) — Motion & Interaction
+- [LxKanbanBoard](component_api/lxkanbanboard.md) — Project & Workflow
+- [LxDataTable](component_api/lxdatatable.md) — Data & Analytics
+- [LxEnterpriseTable](component_api/lxenterprisetable.md) — Data & Analytics
+- [Chart Widgets](component_api/chart-widgets.md) — Data & Analytics
+- [LxPagination](component_api/lxpagination.md) — Data & Analytics
+- [LxStatCard](component_api/lxstatcard.md) — Data & Analytics
+- [LxColumnPicker](component_api/lxcolumnpicker.md) — Data & Analytics
+- [LxFilterBar](component_api/lxfilterbar.md) — Data & Analytics
+- [LxProgressBar](component_api/lxprogressbar.md) — Feedback
+- [LxSkeleton](component_api/lxskeleton.md) — Feedback
+- [LxToast](component_api/lxtoast.md) — Feedback
+- [LxEmptyState](component_api/lxemptystate.md) — Feedback
+- [LxErrorState](component_api/lxerrorstate.md) — Feedback
+- [LxConfirmDialog](component_api/lxconfirmdialog.md) — Feedback
+- [LxStatusChip](component_api/lxstatuschip.md) — Feedback
+- [LxNotificationsPopover](component_api/lxnotificationspopover.md) — Feedback
+- [LxAvatar](component_api/lxavatar.md) — Identity & Content
+- [LxBrandMark](component_api/lxbrandmark.md) — Identity & Content
+- [LxImage](component_api/lximage.md) — Identity & Content
+- [LxListTile](component_api/lxlisttile.md) — Identity & Content
+- [LxTreeView](component_api/lxtreeview.md) — Navigation
+- [LxInfoRow](component_api/lxinforow.md) — Identity & Content
+- [LxChatBubble](component_api/lxchatbubble.md) — Communication
+- [LxChatComposer](component_api/lxchatcomposer.md) — Communication
+- [LxChatMedia](component_api/lxchatmedia.md) — Communication
+- [LxConversationTile](component_api/lxconversationtile.md) — Communication
+- [LxFileUpload](component_api/lxfileupload.md) — Files & Capture
+- [LxSignaturePad](component_api/lxsignaturepad.md) — Files & Capture
+- [LxReceiptCard](component_api/lxreceiptcard.md) — Files & Capture
+- [LxCapture](component_api/lxcapture.md) — Files & Capture
+- [LxDeliveryTracking](component_api/lxdeliverytracking.md) — Maps & Logistics
+- [LxMapOverlays](component_api/lxmapoverlays.md) — Maps & Logistics
+- [LxProductCard](component_api/lxproductcard.md) — Commerce
+- [LxCheckout](component_api/lxcheckout.md) — Commerce
+- [LxMarketing](component_api/lxmarketing.md) — Commerce
+- [LxVisualEffects](component_api/lxvisualeffects.md) — Visual & Motion
+- [LxVisualEngine](component_api/lxvisualengine.md) — Visual & Motion
+- [LxMotionEngine](component_api/lxmotionengine.md) — Visual & Motion
+- [LxEntrance](component_api/lxentrance.md) — Visual & Motion
+- [LxThemeStudio](component_api/lxthemestudio.md) — Theming
+- [LxResponsive](component_api/lxresponsive.md) — Foundations
+- [LxTokens](component_api/lxtokens.md) — Foundations
+- [LxTypography](component_api/lxtypography.md) — Foundations
+- [LxActionMenu](component_api/lxactionmenu.md) — Navigation
+- [LxAuthLayout](component_api/lxauthlayout.md) — Application Patterns
+- [LxBadge](component_api/lxbadge.md) — Feedback
+- [LxCategoryBar](component_api/lxcategorybar.md) — Navigation
+- [LxContextMenu](component_api/lxcontextmenu.md) — Navigation
+- [LxExpansionCard](component_api/lxexpansioncard.md) — Surfaces
+- [Feedback Surfaces](component_api/feedback-surfaces.md) — Feedback
+- [Loading States](component_api/loading-states.md) — Feedback
+- [Navigation Types](component_api/navigation-types.md) — Foundations
+- [LxPageHeader](component_api/lxpageheader.md) — Application Patterns
+- [LxPickerSheet](component_api/lxpickersheet.md) — Overlays
+- [LxPopover](component_api/lxpopover.md) — Overlays
+- [LxSectionHeader](component_api/lxsectionheader.md) — Application Patterns
+- [LxSheet](component_api/lxsheet.md) — Overlays
+- [LxSpeedDial](component_api/lxspeeddial.md) — Navigation
+- [LxSplitView](component_api/lxsplitview.md) — Layouts
+- [LxStickyFooterBar](component_api/lxstickyfooterbar.md) — Application Patterns
+- [LxText](component_api/lxtext.md) — Foundations
+- [LxWindowBar](component_api/lxwindowbar.md) — Navigation
+- [Foundation Tokens](component_api/foundation-tokens.md) — Foundations
+- [Color Palette](component_api/color-palette.md) — Foundations
+- [Spacing Tokens](component_api/spacing-tokens.md) — Foundations
+- [Theme Model](component_api/theme-model.md) — Theming
+- [Theme Controller](component_api/theme-controller.md) — Theming
+- [LxShimmer](component_api/lxshimmer.md) — Visual & Motion
+- [LxMorph](component_api/lxmorph.md) — Visual & Motion
+- [LxConfetti](component_api/lxconfetti.md) — Visual & Motion
+- [LxDepthTheme](component_api/lxdepththeme.md) — Visual & Motion
+- [LxAmbientScene](component_api/lxambientscene.md) — Visual & Motion
+- [LxCalendar](component_api/lxcalendar.md) — Scheduling
+- [LxScheduler](component_api/lxscheduler.md) — Scheduling
+- [LxAuditTimeline](component_api/lxaudittimeline.md) — Data & Analytics
+- [LxActivityFeed](component_api/lxactivityfeed.md) — Data & Analytics
+- [LxAreaChart](component_api/lxareachart.md) — Data & Analytics
+- [LxScatterChart](component_api/lxscatterchart.md) — Data & Analytics
+- [LxRadarChart](component_api/lxradarchart.md) — Data & Analytics
+- [LxHeatmap](component_api/lxheatmap.md) — Data & Analytics
+- [LxFunnelChart](component_api/lxfunnelchart.md) — Data & Analytics
+- [LxGaugeChart](component_api/lxgaugechart.md) — Data & Analytics
+- [LxFinancialChart](component_api/lxfinancialchart.md) — Data & Analytics
+- [LxSocialLoginButtons](component_api/lxsocialloginbuttons.md) — Auth & Security
+- [LxBiometricPrompt](component_api/lxbiometricprompt.md) — Auth & Security
+- [LxPasskeyPrompt](component_api/lxpasskeyprompt.md) — Auth & Security
+- [LxTwoFactorPanel](component_api/lxtwofactorpanel.md) — Auth & Security
+- [LxSessionManager](component_api/lxsessionmanager.md) — Auth & Security
+- [LxSecuritySummary](component_api/lxsecuritysummary.md) — Auth & Security
+- [LxOnboardingCarousel](component_api/lxonboardingcarousel.md) — Application Patterns
+- [LxWizard](component_api/lxwizard.md) — Application Patterns
+- [LxSettingsLayout](component_api/lxsettingslayout.md) — Application Patterns
+- [LxSubscriptionCards](component_api/lxsubscriptioncards.md) — Application Patterns
+- [LxPermissionPrompt](component_api/lxpermissionprompt.md) — Application Patterns
+- [LxProfileLayout](component_api/lxprofilelayout.md) — Application Patterns
+- [LxColorPicker](component_api/lxcolorpicker.md) — Theming
+- [LxGradientEditor](component_api/lxgradienteditor.md) — Theming
+- [LxMarkdown](component_api/lxmarkdown.md) — Identity & Content
+- [LxMarkdownEditor](component_api/lxmarkdowneditor.md) — Identity & Content
+- [LxAudioWaveform](component_api/lxaudiowaveform.md) — Communication
+- [LxVideoSurface](component_api/lxvideosurface.md) — Communication
+- [LxAdvancedFilterBuilder](component_api/lxadvancedfilterbuilder.md) — Forms
+- [LxFilterFacet](component_api/lxfilterfacet.md) — Forms
+- [LxTimelineEditor](component_api/lxtimelineeditor.md) — Project & Workflow
+- [LxFileManager](component_api/lxfilemanager.md) — Files & Capture
+- [LxLocationPicker](component_api/lxlocationpicker.md) — Maps & Logistics
+- [LxWorkflowBuilder](component_api/lxworkflowbuilder.md) — Project & Workflow
+- [LxDashboardPage](component_api/lxdashboardpage.md) — Application Patterns
+- [LxAuthPage](component_api/lxauthpage.md) — Application Patterns
+- [LxEnterpriseTablePage](component_api/lxenterprisetablepage.md) — ERP & Tables
+- [LxTooltip](component_api/lxtooltip.md) — Feedback
+- [LxChip](component_api/lxchip.md) — Actions
+- [LxImageGallery](component_api/lximagegallery.md) — Identity & Content
+- [LxSliverList](component_api/lxsliverlist.md) — Data & Analytics

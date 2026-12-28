@@ -1,0 +1,34 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:logixa:design-tokens:1.0.0",
+  "title": "Logixa Design Tokens",
+  "description": "Framework-neutral, versioned design-token document for Flutter, React and tooling.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["$schema", "schemaVersion", "name", "tokens"],
+  "properties": {
+    "$schema": { "const": "urn:logixa:design-tokens:1.0.0" },
+    "schemaVersion": { "const": "1.0.0" },
+    "name": { "type": "string", "minLength": 1 },
+    "tokens": {
+      "type": "object",
+      "minProperties": 1,
+      "additionalProperties": { "$ref": "#/$defs/tokenValue" }
+    }
+  },
+  "$defs": {
+    "tokenValue": {
+      "oneOf": [
+        { "type": "string", "minLength": 1 },
+        { "type": "number" },
+        { "type": "boolean" },
+        {
+          "type": "object",
+          "minProperties": 1,
+          "propertyNames": { "minLength": 1 },
+          "additionalProperties": { "$ref": "#/$defs/tokenValue" }
+        }
+      ]
+    }
+  }
+}
