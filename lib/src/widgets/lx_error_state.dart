@@ -8,8 +8,8 @@ import 'package:logixa_design_system/src/widgets/lx_card.dart';
 /// and retry / secondary actions.
 class LxErrorState extends StatelessWidget {
   const LxErrorState({
-    super.key,
     required this.title,
+    super.key,
     this.subtitle,
     this.icon = Icons.error_outline_rounded,
     this.retryLabel = 'إعادة المحاولة',
@@ -118,8 +118,8 @@ class LxErrorState extends StatelessWidget {
 /// when [isOffline] becomes `false`.
 class LxOfflineBanner extends StatelessWidget {
   const LxOfflineBanner({
-    super.key,
     required this.isOffline,
+    super.key,
     this.message = 'لا يوجد اتصال بالإنترنت — يتم حفظ التغييرات محلياً.',
     this.retryLabel = 'إعادة الفحص',
     this.onRetry,
