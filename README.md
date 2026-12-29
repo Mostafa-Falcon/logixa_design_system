@@ -10,7 +10,7 @@
 
 A unified, **brand-aware, responsive Flutter design system with optional depth and visual effects** for desktop, tablet, and mobile applications — ERP suites, POS terminals, chat & support apps, delivery & maps apps, e-commerce stores, and analytics dashboards.
 
-Current snapshot: **`1.3.4`**.
+Current snapshot: **`1.3.5`**.
 
 ---
 
@@ -31,7 +31,7 @@ Current snapshot: **`1.3.4`**.
 
 ```yaml
 dependencies:
-  logixa_design_system: ^1.3.4
+  logixa_design_system: ^1.3.5
 ```
 
 Requires Dart `^3.13.0` and Flutter `>=3.47.0`.
@@ -286,6 +286,33 @@ The example app ships a curated **142-entry** component catalog ([`doc/COMPONENT
 | **Application Patterns** | `LxOnboardingCarousel` (`LxOnboardingPage`), `LxWizard` (`LxWizardStep`, `LxStepIndicator`), `LxSettingsLayout`, `LxSettingsSection`, `LxSettingsItem`, `LxSettingsToggle`, `LxSubscriptionCards` (`LxSubscriptionPlan`), `LxPermissionPrompt` (`LxPermissionState`), `LxProfileLayout`, `LxProfileHeader`, `LxProfileField` |
 | **Domain Editors** | `LxColorPicker` / `showLxColorPickerDialog` / `LxGradientEditor` (`lxColorToHex`, `lxColorFromHex`), `LxMarkdown` / `LxMarkdownEditor`, `LxAudioWaveform` / `LxVideoSurface` (`LxMediaState`), `LxAdvancedFilterBuilder` / `LxFilterFacet` (`LxFilterField`, `LxFilterCondition`, `LxFilterOperator`), `LxFileManager` (`LxFileEntry`, `LxFilePathSegment`, `lxFormatBytes`) |
 
+### Virtualized tables: limits and alternatives
+
+`LxVirtualTable`, `LxDataTable` and the desktop body of `LxEnterpriseTable`
+render rows through a pinned-header `ListView.builder` with a fixed
+`itemExtent`, so only the visible window (plus a small overscan) is built.
+That is what keeps 10k+ row datasets cheap, and it comes with a deliberate
+contract:
+
+- **Fixed row height.** Every body row is exactly 52 px (42 px for compact
+  `LxEnterpriseTable` rows). Rows do not grow with their content, so
+  variable-height rows are not supported.
+- **Single-line cells.** Each cell is laid out on one line and truncated with
+  `TextOverflow.ellipsis`. A cell that asks for more lines — for example
+  `Text(..., maxLines: 3)` — is rewritten by the table to `maxLines: 1` with
+  an ellipsis, so multi-line content can never grow past the fixed row height
+  or overlap the next row.
+- **Small screens.** Below `minTableWidth` the header and body scroll
+  horizontally together and columns keep their flex ratios; they are never
+  squeezed below the minimum table width. `LxDataTable` and
+  `LxEnterpriseTable` switch to card layouts on mobile widths (`< 600 px`)
+  instead of rendering the grid.
+
+When a design needs multi-line or variable-height cells, render the data with
+a non-virtualized layout instead — a `Column` of cards, or a `ListView` with
+`prototypeItem` / `SliverList` whose children size themselves. Keep
+`LxVirtualTable` for dense, uniform rows.
+
 ## Example app
 
 The `example/` app hosts the **Component Explorer** (searchable catalog with filters, source references and usage snippets), the **Component Playground** (live previews with property controls, LTR/RTL, light/dark, high contrast, reduced motion, mobile/tablet/desktop viewports, state galleries and generated usage snippets) and the **View templates** showcase (`/templates`) where the three page templates can be switched and inspected. It also includes a dependency-free **mock API server** (`example/mock/mock_server.dart`) for front-end work without a backend:
@@ -322,7 +349,7 @@ python scripts/generate_component_api.py  # regenerate catalog/API docs from sou
 
 The package is verified locally: analyzer clean, package tests and example tests green, JavaScript core and React adapter suites green, static release audit green, `dart pub publish --dry-run` with 0 warnings, and a Flutter Web release build succeeding. Twelve golden image baselines cover the RTL/LTR × light/dark matrix for the foundational widget families and are asserted in `test/golden_baseline_test.dart`.
 
-See [Release status](doc/RELEASE_STATUS_1.3.2.md) for the exact per-release test counts and archive size.
+See [Release status](doc/RELEASE_STATUS_1.3.5.md) for the exact per-release test counts and archive size.
 
 Golden baselines are pinned to the font faces bundled under `test/fonts`, so they render identically on every machine. Regenerate them deliberately after an intentional visual change:
 
@@ -336,7 +363,7 @@ Hosted CI (Flutter 3.47/3.50 matrix), the Flutter Web release build and the Next
 
 - [Component catalog](doc/COMPONENT_CATALOG.md) and [generated API reference](doc/COMPONENT_API_REFERENCE.md)
 - [Universal Tokens](doc/UNIVERSAL_TOKENS.md)
-- [Release status](doc/RELEASE_STATUS_1.3.2.md) and [publishing checklist](doc/PUBLISHING.md)
+- [Release status](doc/RELEASE_STATUS_1.3.5.md) and [publishing checklist](doc/PUBLISHING.md)
 - [Compatibility policy](doc/COMPATIBILITY.md)
 - [Accessibility guidance](doc/ACCESSIBILITY.md)
 - [Design-system gap audit](doc/DESIGN_SYSTEM_GAPS.md) and [roadmap](doc/ROADMAP.md)

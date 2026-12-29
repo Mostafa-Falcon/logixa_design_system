@@ -10,14 +10,20 @@ library;
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 
 import 'package:logixa_design_system/src/tokens/lx_tokens.dart';
 
 /// Height of the pinned table header row.
 const double kLxTableHeaderHeight = 48;
 
-/// Height of a single body row. Rows are fixed-height so the list can be
-/// virtualized without measuring every child up front.
+/// Height of a single body row.
+///
+/// Rows are fixed-height so the list can be virtualized with an `itemExtent`
+/// without measuring every child up front. Because of that, a cell is always
+/// laid out on one line and truncated with an ellipsis — see the
+/// [LxVirtualTable] docs for what to do when you need multi-line or
+/// variable-height content.
 const double kLxTableRowHeight = 52;
 
 /// Height of a compact body row.
@@ -66,6 +72,29 @@ double lxTableResolveViewportHeight(
 /// share the same cell geometry. The horizontal extent is driven by
 /// [minTableWidth], keeping the header and rows aligned inside one scroll
 /// view.
+///
+/// ## Virtualization limits
+///
+/// The table trades layout flexibility for O(viewport) build cost:
+///
+/// - **Fixed row height.** Every body row is exactly [rowHeight] tall
+///   (52 px by default, 42 px for `LxDataTable` compact rows) and the list is
+///   driven by `ListView.builder(itemExtent: rowHeight)`. Rows do not grow
+///   with their content, so variable-height rows are not supported.
+/// - **Single-line cells.** Each cell is laid out on one line and truncated
+///   with an ellipsis. A cell widget that asks for more lines (for example
+///   `Text(..., maxLines: 3)`) is clamped back to one line with
+///   [TextOverflow.ellipsis], so multi-line content can never grow past the
+///   fixed row height or overlap the next row.
+/// - **Small screens.** Below [minTableWidth] the header and body scroll
+///   horizontally together; columns keep their flex ratios and are never
+///   squeezed below the minimum table width.
+///
+/// When a design needs multi-line or variable-height cells, render the data
+/// with a non-virtualized layout (a `Column` of cards, or a `ListView` with
+/// `prototypeItem`/`SliverList` whose children size themselves) instead of
+/// [LxVirtualTable]. Keeping [LxVirtualTable] for dense, uniform rows is what
+/// makes 10k+ row tables cheap.
 class LxVirtualTable extends StatelessWidget {
   const LxVirtualTable({
     super.key,
@@ -247,7 +276,7 @@ class _LxVirtualTableRow extends StatelessWidget {
                 style: style,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                child: Align(
+                child: _LxSingleLineAlign(
                   alignment: AlignmentDirectional.centerStart,
                   child: cells[i],
                 ),
@@ -258,5 +287,119 @@ class _LxVirtualTableRow extends StatelessWidget {
         ],
       ),
     );
+  }
+}
+
+/// Enforces the single-line cell contract of virtualized rows.
+///
+/// [DefaultTextStyle.maxLines] is only a default: a `Text` widget with an
+/// explicit `maxLines` wins over it. The cell is passed to the table's own
+/// [Align] as an argument, and that [Align]'s element is what calls
+/// `updateChild` for the cell — so the table replaces it with
+/// [_LxSingleLineAlign], an [Align] subclass whose element rewrites the cell
+/// before it is mounted.
+///
+/// The rewrite turns a [Text] / `Text.rich` into the same text with
+/// `maxLines: 1` and [TextOverflow.ellipsis], and a raw [RichText] into
+/// [_ClampedRichText], which pins the same values on its [RenderParagraph].
+/// Any other widget is returned unchanged so non-text cells (icons, chips,
+/// checkboxes) keep their exact widget identity and layout.
+class _LxSingleLineAlign extends Align {
+  const _LxSingleLineAlign({super.alignment, required super.child});
+
+  @override
+  SingleChildRenderObjectElement createElement() =>
+      _LxSingleLineAlignElement(this);
+}
+
+/// [SingleChildRenderObjectElement] that clamps the widget its [Align] child
+/// builds.
+///
+/// [Align] is a [SingleChildRenderObjectWidget], so its element is the one
+/// that calls `updateChild` for the cell. Overriding that call lets the
+/// table rewrite the cell widget — the only point where it still controls
+/// what the cell renders — before the cell's element is mounted.
+class _LxSingleLineAlignElement extends SingleChildRenderObjectElement {
+  _LxSingleLineAlignElement(_LxSingleLineAlign super.widget);
+
+  @override
+  Element? updateChild(Element? child, Widget? newWidget, Object? newSlot) {
+    return super.updateChild(child, _clampCellWidget(newWidget), newSlot);
+  }
+}
+
+/// Rewrites a cell widget so its text is laid out on a single ellipsized line.
+///
+/// - [Text] and `Text.rich` are rebuilt with `maxLines: 1` and
+///   [TextOverflow.ellipsis].
+/// - [RichText] is rebuilt as [_ClampedRichText].
+/// - Any other widget is returned unchanged so non-text cells keep their
+///   exact widget identity and layout.
+Widget? _clampCellWidget(Widget? widget) {
+  if (widget is RichText && widget is! _ClampedRichText) {
+    return _ClampedRichText.from(widget);
+  }
+  if (widget is Text &&
+      (widget.maxLines != 1 || widget.overflow != TextOverflow.ellipsis)) {
+    return Text.rich(
+      widget.textSpan ?? TextSpan(text: widget.data),
+      key: widget.key,
+      style: widget.style,
+      strutStyle: widget.strutStyle,
+      textAlign: widget.textAlign,
+      textDirection: widget.textDirection,
+      locale: widget.locale,
+      softWrap: widget.softWrap,
+      overflow: TextOverflow.ellipsis,
+      textScaler: widget.textScaler,
+      maxLines: 1,
+      semanticsLabel: widget.semanticsLabel,
+      semanticsIdentifier: widget.semanticsIdentifier,
+      textWidthBasis: widget.textWidthBasis,
+      textHeightBehavior: widget.textHeightBehavior,
+      hyphens: widget.hyphens,
+      selectionColor: widget.selectionColor,
+    );
+  }
+  return widget;
+}
+
+/// A [RichText] that always renders on a single line with an ellipsis.
+///
+/// Subclasses [RichText] so it is layout-compatible with the widget it
+/// replaces: `Align`, `Expanded` and the rest of the table geometry treat it
+/// as the same box. The [RenderParagraph] it creates is pinned to
+/// `maxLines: 1` and [TextOverflow.ellipsis].
+class _ClampedRichText extends RichText {
+  _ClampedRichText.from(RichText source)
+    : super(
+        text: source.text,
+        textAlign: source.textAlign,
+        textDirection: source.textDirection,
+        locale: source.locale,
+        softWrap: source.softWrap,
+        overflow: TextOverflow.ellipsis,
+        textScaler: source.textScaler,
+        maxLines: 1,
+        strutStyle: source.strutStyle,
+        textWidthBasis: source.textWidthBasis,
+        textHeightBehavior: source.textHeightBehavior,
+        hyphens: source.hyphens,
+        selectionColor: source.selectionColor,
+      );
+
+  @override
+  RenderParagraph createRenderObject(BuildContext context) {
+    return super.createRenderObject(context)
+      ..maxLines = 1
+      ..overflow = TextOverflow.ellipsis;
+  }
+
+  @override
+  void updateRenderObject(BuildContext context, RenderParagraph renderObject) {
+    super.updateRenderObject(context, renderObject);
+    renderObject
+      ..maxLines = 1
+      ..overflow = TextOverflow.ellipsis;
   }
 }

@@ -1,5 +1,27 @@
 # Changelog
 
+## 1.3.5
+
+- **Advanced table behavior, enforced and tested.** Virtualized tables now
+  enforce their single-line cell contract: a cell that asks for more lines
+  (`Text(..., maxLines: 3)`) is rewritten to `maxLines: 1` with
+  `TextOverflow.ellipsis`, so multi-line content can never grow past the fixed
+  52 px row height or overlap the next row. The header row and body rows share
+  the same clamp. Rows still keep their fixed `itemExtent`, so variable-height
+  rows remain unsupported by design.
+- **Small screens covered.** Tests assert the table keeps its `minTableWidth`
+  and scrolls horizontally on a 360 px viewport with no layout overflow, and
+  that `LxDataTable` / `LxEnterpriseTable` fall back to mobile cards below the
+  mobile breakpoint.
+- **Documentation.** `LxVirtualTable`, `kLxTableRowHeight` and the README now
+  document the virtualization limits (fixed row height, single-line cells,
+  small-screen scrolling) and point to non-virtualized layouts for multi-line
+  or variable-height content.
+- **Tests.** 9 new widget tests in `test/virtual_table_advanced_test.dart`
+  cover multi-line clamping, variable-height cells, the `rowHeight` override,
+  small screens, sticky leading columns and long-text truncation in both table
+  widgets. Total suite: 369/369 passing, `flutter analyze --fatal-infos` clean.
+
 ## 1.3.4
 
 - **Virtualized tables (`LxVirtualTable`).** `LxDataTable` and the desktop
