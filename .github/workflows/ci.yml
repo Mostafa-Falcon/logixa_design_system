@@ -65,7 +65,7 @@ jobs:
       fail-fast: false
       matrix:
         # Minimum supported SDK plus the latest stable line.
-        flutter: ['3.47.0', '3.50.0']
+        flutter: ['3.47.0', '3.50.3']
     steps:
       - uses: actions/checkout@v4
       - uses: subosito/flutter-action@v2
