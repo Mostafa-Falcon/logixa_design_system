@@ -10,7 +10,7 @@
 
 A unified, **brand-aware, responsive Flutter design system with optional depth and visual effects** for desktop, tablet, and mobile applications — ERP suites, POS terminals, chat & support apps, delivery & maps apps, e-commerce stores, and analytics dashboards.
 
-Current snapshot: **`1.3.5`**.
+Current snapshot: **`1.3.6`**.
 
 ---
 
@@ -31,7 +31,7 @@ Current snapshot: **`1.3.5`**.
 
 ```yaml
 dependencies:
-  logixa_design_system: ^1.3.5
+  logixa_design_system: ^1.3.6
 ```
 
 Requires Dart `^3.13.0` and Flutter `>=3.47.0`.
@@ -349,7 +349,7 @@ python scripts/generate_component_api.py  # regenerate catalog/API docs from sou
 
 The package is verified locally: analyzer clean, package tests and example tests green, JavaScript core and React adapter suites green, static release audit green, `dart pub publish --dry-run` with 0 warnings, and a Flutter Web release build succeeding. Twelve golden image baselines cover the RTL/LTR × light/dark matrix for the foundational widget families and are asserted in `test/golden_baseline_test.dart`.
 
-See [Release status](doc/RELEASE_STATUS_1.3.5.md) for the exact per-release test counts and archive size.
+See [Release status](doc/RELEASE_STATUS_1.3.6.md) for the exact per-release test counts and archive size.
 
 Golden baselines are pinned to the font faces bundled under `test/fonts`, so they render identically on every machine. Regenerate them deliberately after an intentional visual change:
 
@@ -363,7 +363,7 @@ Hosted CI (Flutter 3.47/3.50 matrix), the Flutter Web release build and the Next
 
 - [Component catalog](doc/COMPONENT_CATALOG.md) and [generated API reference](doc/COMPONENT_API_REFERENCE.md)
 - [Universal Tokens](doc/UNIVERSAL_TOKENS.md)
-- [Release status](doc/RELEASE_STATUS_1.3.5.md) and [publishing checklist](doc/PUBLISHING.md)
+- [Release status](doc/RELEASE_STATUS_1.3.6.md) and [publishing checklist](doc/PUBLISHING.md)
 - [Compatibility policy](doc/COMPATIBILITY.md)
 - [Accessibility guidance](doc/ACCESSIBILITY.md)
 - [Design-system gap audit](doc/DESIGN_SYSTEM_GAPS.md) and [roadmap](doc/ROADMAP.md)

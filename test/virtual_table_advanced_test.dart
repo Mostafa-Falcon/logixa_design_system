@@ -417,4 +417,157 @@ void main() {
       },
     );
   });
+
+  group('LxVirtualTable row taps', () {
+    testWidgets('a tapped body row reports its index', (
+      WidgetTester tester,
+    ) async {
+      final taps = <int>[];
+
+      await pumpAt(
+        tester,
+        const Size(800, 600),
+        LxVirtualTable(
+          columns: const <Widget>[Text('Name')],
+          rowCount: 5,
+          minTableWidth: 600,
+          onRowTap: taps.add,
+          rowBuilder: (BuildContext context, int index) => <Widget>[
+            Text('Row $index'),
+          ],
+        ),
+      );
+
+      await tester.tap(find.text('Row 2'));
+      await tester.pump();
+
+      expect(taps, <int>[2]);
+    });
+
+    testWidgets('tapping a row does not fire when onRowTap is null', (
+      WidgetTester tester,
+    ) async {
+      await pumpAt(
+        tester,
+        const Size(800, 600),
+        LxVirtualTable(
+          columns: const <Widget>[Text('Name')],
+          rowCount: 3,
+          minTableWidth: 600,
+          rowBuilder: (BuildContext context, int index) => <Widget>[
+            Text('Row $index'),
+          ],
+        ),
+      );
+
+      // The row is a plain container: no pointer handler is installed.
+      await tester.tap(find.text('Row 1'));
+      await tester.pump();
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('nested cell controls keep their own tap before the row', (
+      WidgetTester tester,
+    ) async {
+      var checked = false;
+      final taps = <int>[];
+
+      await pumpAt(
+        tester,
+        const Size(800, 600),
+        LxVirtualTable(
+          columns: const <Widget>[Text('Select'), Text('Name')],
+          rowCount: 3,
+          minTableWidth: 600,
+          onRowTap: taps.add,
+          rowBuilder: (BuildContext context, int index) => <Widget>[
+            Checkbox(
+              value: index == 0 && checked,
+              onChanged: (bool? v) => checked = v ?? false,
+            ),
+            Text('Row $index'),
+          ],
+        ),
+      );
+
+      // Tapping the checkbox toggles it without reporting a row tap.
+      await tester.tap(find.byType(Checkbox).first);
+      await tester.pump();
+      expect(checked, isTrue);
+      expect(taps, isEmpty);
+
+      // Tapping the text still reports the row.
+      await tester.tap(find.text('Row 0'));
+      await tester.pump();
+      expect(taps, <int>[0]);
+    });
+  });
+
+  group('LxEnterpriseTable row taps', () {
+    testWidgets('desktop grid reports the tapped row', (
+      WidgetTester tester,
+    ) async {
+      final taps = <String>[];
+
+      await pumpAt(
+        tester,
+        const Size(1000, 700),
+        LxEnterpriseTable<String>(
+          items: const <String>['Ship order', 'Draft order'],
+          columns: <LxTableColumn<String>>[
+            LxTableColumn<String>(
+              key: 'title',
+              label: 'Task',
+              cellBuilder: (BuildContext context, String item) => Text(item),
+            ),
+          ],
+          onRowTap: taps.add,
+        ),
+        hostWidth: 1000,
+        hostHeight: 700,
+      );
+
+      await tester.tap(find.text('Ship order'));
+      await tester.pump();
+
+      expect(taps, <String>['Ship order']);
+    });
+
+    testWidgets('sticky leading columns report the tapped row', (
+      WidgetTester tester,
+    ) async {
+      final taps = <String>[];
+
+      await pumpAt(
+        tester,
+        const Size(1000, 700),
+        LxEnterpriseTable<String>(
+          items: const <String>['Ship order', 'Draft order'],
+          columns: <LxTableColumn<String>>[
+            LxTableColumn<String>(
+              key: 'title',
+              label: 'Task',
+              cellBuilder: (BuildContext context, String item) => Text(item),
+            ),
+            LxTableColumn<String>(
+              key: 'status',
+              label: 'Status',
+              cellBuilder: (BuildContext context, String item) =>
+                  const Text('Open'),
+            ),
+          ],
+          stickyLeadingColumns: 1,
+          onRowTap: taps.add,
+        ),
+        hostWidth: 1000,
+        hostHeight: 700,
+      );
+
+      // The pinned segment carries the row tap for the whole row.
+      await tester.tap(find.text('Ship order'));
+      await tester.pump();
+
+      expect(taps, <String>['Ship order']);
+    });
+  });
 }

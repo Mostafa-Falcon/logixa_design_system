@@ -109,6 +109,7 @@ class LxVirtualTable extends StatelessWidget {
     this.columnFlex,
     this.controller,
     this.maxViewportHeight,
+    this.onRowTap,
   });
 
   /// Header cells, already built as widgets.
@@ -136,6 +137,14 @@ class LxVirtualTable extends StatelessWidget {
   /// Optional cap on the table viewport height. Defaults to
   /// [kLxTableUnboundedViewport] when the incoming height is unbounded.
   final double? maxViewportHeight;
+
+  /// Called with the row index when a body row is tapped.
+  ///
+  /// When non-null every body row becomes an interactive target with pointer
+  /// feedback (hover and pressed tint). Nested interactive cells — checkboxes,
+  /// action menus, buttons — still receive their own taps first; the row
+  /// handler only fires when the tap reaches the row itself.
+  final ValueChanged<int>? onRowTap;
 
   @override
   Widget build(BuildContext context) {
@@ -176,6 +185,7 @@ class LxVirtualTable extends StatelessWidget {
           ),
           style: tokens.body,
           cells: rowBuilder(context, index),
+          onTap: onRowTap == null ? null : () => onRowTap!(index),
         );
       },
     );
@@ -236,7 +246,11 @@ class _LxHorizontalTableScroll extends StatelessWidget {
 }
 
 /// One header or body row with flex columns and a per-row border.
-class _LxVirtualTableRow extends StatelessWidget {
+///
+/// When [onTap] is set the row becomes an interactive target: it shows a
+/// pointer cursor, a tinted hover state and a slightly stronger pressed tint
+/// so a tap on any cell reads as a tap on the whole row.
+class _LxVirtualTableRow extends StatefulWidget {
   const _LxVirtualTableRow({
     required this.height,
     required this.minTableWidth,
@@ -246,6 +260,7 @@ class _LxVirtualTableRow extends StatelessWidget {
     required this.decoration,
     required this.style,
     required this.cells,
+    this.onTap,
   });
 
   final double height;
@@ -256,37 +271,101 @@ class _LxVirtualTableRow extends StatelessWidget {
   final BoxDecoration decoration;
   final TextStyle style;
   final List<Widget> cells;
+  final VoidCallback? onTap;
+
+  @override
+  State<_LxVirtualTableRow> createState() => _LxVirtualTableRowState();
+}
+
+class _LxVirtualTableRowState extends State<_LxVirtualTableRow> {
+  bool _hovered = false;
+  bool _pressed = false;
+
+  void _setPressed(bool value) {
+    if (_pressed == value) return;
+    setState(() => _pressed = value);
+  }
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      height: height,
-      width: minTableWidth,
-      decoration: decoration,
+    final palette = LxTokens.of(context).palette;
+    final onTap = widget.onTap;
+
+    Widget row = Container(
+      height: widget.height,
+      width: widget.minTableWidth,
+      decoration: widget.decoration,
       padding: EdgeInsetsDirectional.only(
-        start: horizontalMargin,
-        end: horizontalMargin,
+        start: widget.horizontalMargin,
+        end: widget.horizontalMargin,
       ),
       child: Row(
         children: <Widget>[
-          for (var i = 0; i < cells.length; i++) ...<Widget>[
+          for (var i = 0; i < widget.cells.length; i++) ...<Widget>[
             Expanded(
-              flex: i < columnFlex.length ? columnFlex[i] : 1,
+              flex: i < widget.columnFlex.length ? widget.columnFlex[i] : 1,
               child: DefaultTextStyle(
-                style: style,
+                style: widget.style,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 child: _LxSingleLineAlign(
                   alignment: AlignmentDirectional.centerStart,
-                  child: cells[i],
+                  child: widget.cells[i],
                 ),
               ),
             ),
-            if (i < cells.length - 1) SizedBox(width: columnSpacing),
+            if (i < widget.cells.length - 1)
+              SizedBox(width: widget.columnSpacing),
           ],
         ],
       ),
     );
+
+    if (onTap == null) return row;
+
+    // The tint lives in an overlay so it never shifts the row's geometry:
+    // rows stay exactly [widget.height] tall for the virtualized list.
+    final tint = _pressed
+        ? palette.primary.withValues(alpha: 0.14)
+        : _hovered
+        ? palette.primary.withValues(alpha: 0.06)
+        : Colors.transparent;
+
+    row = Stack(
+      children: <Widget>[
+        row,
+        Positioned.fill(
+          child: IgnorePointer(
+            child: AnimatedContainer(
+              duration: context.lxMotionDuration(
+                const Duration(milliseconds: 120),
+              ),
+              curve: Curves.easeOut,
+              color: tint,
+            ),
+          ),
+        ),
+      ],
+    );
+
+    row = MouseRegion(
+      cursor: SystemMouseCursors.click,
+      onEnter: (_) => setState(() => _hovered = true),
+      onExit: (_) => setState(() {
+        _hovered = false;
+        _pressed = false;
+      }),
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTapDown: (_) => _setPressed(true),
+        onTapUp: (_) => _setPressed(false),
+        onTapCancel: () => _setPressed(false),
+        onTap: onTap,
+        child: row,
+      ),
+    );
+
+    return row;
   }
 }
 

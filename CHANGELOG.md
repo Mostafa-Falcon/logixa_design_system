@@ -1,5 +1,22 @@
 # Changelog
 
+## 1.3.6
+
+- **Row taps restored on the desktop grid.** `LxEnterpriseTable.onRowTap` was
+  wired only on the mobile card path after the 1.3.4 virtualization rewrite;
+  desktop rows had lost the `DataTable.onSelectChanged` behavior that used to
+  fire it. `LxVirtualTable` now accepts an `onRowTap` callback and
+  `LxEnterpriseTable` passes it to every desktop segment — plain grid, sticky
+  leading columns and the scrollable sticky segment — so a tap on any cell
+  reports the row. Tappable rows get a pointer cursor, a subtle hover tint and
+  a pressed tint; nested controls (checkboxes, action menus) keep their own
+  tap first and do not trigger the row handler.
+- **Tests.** 5 new widget tests in `test/virtual_table_advanced_test.dart`
+  cover a row tap reporting its index, no handler when `onRowTap` is null,
+  nested controls winning the tap, and the desktop and sticky-column grids of
+  `LxEnterpriseTable`. Total suite: 374/374 passing,
+  `flutter analyze --fatal-infos` clean.
+
 ## 1.3.5
 
 - **Advanced table behavior, enforced and tested.** Virtualized tables now

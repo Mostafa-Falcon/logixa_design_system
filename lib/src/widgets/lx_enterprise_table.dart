@@ -504,6 +504,9 @@ class _LxEnterpriseTableState<T> extends State<LxEnterpriseTable<T>> {
               horizontalMargin: 14,
               headingHeight: headingHeight,
               rowHeight: rowHeight,
+              onRowTap: widget.onRowTap == null
+                  ? null
+                  : (int index) => widget.onRowTap!(pageItems[index]),
               rowBuilder: (BuildContext context, int index) {
                 final item = pageItems[index];
                 return <Widget>[
@@ -534,6 +537,9 @@ class _LxEnterpriseTableState<T> extends State<LxEnterpriseTable<T>> {
                     horizontalMargin: 18,
                     headingHeight: headingHeight,
                     rowHeight: rowHeight,
+                    onRowTap: widget.onRowTap == null
+                        ? null
+                        : (int index) => widget.onRowTap!(pageItems[index]),
                     rowBuilder: (BuildContext context, int index) {
                       final item = pageItems[index];
                       return <Widget>[
@@ -609,6 +615,9 @@ class _LxEnterpriseTableState<T> extends State<LxEnterpriseTable<T>> {
             horizontalMargin: 18,
             headingHeight: headingHeight,
             rowHeight: rowHeight,
+            onRowTap: widget.onRowTap == null
+                ? null
+                : (int index) => widget.onRowTap!(pageItems[index]),
             rowBuilder: (BuildContext context, int index) {
               final item = pageItems[index];
               return <Widget>[
