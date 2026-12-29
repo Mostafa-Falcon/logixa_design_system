@@ -1,3 +1,8 @@
+## 1.3.1 — Flutter 3.47 analyzer gate and portable showcase build
+
+- **Flutter 3.47 CI gate** — constructor parameter ordering normalized in `LxErrorState`, `LxOfflineBanner` and the exported barrel is now sorted alphabetically, so `flutter analyze --fatal-infos` passes on the minimum supported SDK as well as 3.50.
+- **Portable Next.js showcase** — `packages/logixa-token-showcase/next.config.js` aliases `@logixa/design-tokens` and `@logixa/design-tokens-react` to their source entry points and disables symlink resolution, so `npm run build` succeeds from any checkout path (CI runners included).
+
 ## 1.3.0 — Stepper, mention field, reorderable list and a working API-doc generator
 
 - **LxStepper** — Token-aware multi-step progress indicator (horizontal/vertical) with clickable steps, animated connectors, active/completed/error/skipped states, compact mode and full semantics (`lib/src/widgets/lx_stepper.dart`, exported).
