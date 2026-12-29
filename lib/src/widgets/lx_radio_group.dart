@@ -105,7 +105,7 @@ class _RadioCard<T> extends StatelessWidget {
         child: GestureDetector(
           onTap: onTap,
           child: AnimatedContainer(
-            duration: tokens.effectiveMotionDuration,
+            duration: context.lxMotionDuration(tokens.motionDuration),
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
             decoration: BoxDecoration(
               gradient: p.cardGradient,
@@ -120,7 +120,7 @@ class _RadioCard<T> extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               children: <Widget>[
                 AnimatedContainer(
-                  duration: tokens.effectiveMotionDuration,
+                  duration: context.lxMotionDuration(tokens.motionDuration),
                   width: 20,
                   height: 20,
                   decoration: BoxDecoration(

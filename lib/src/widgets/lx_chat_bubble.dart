@@ -344,15 +344,20 @@ class _LxTypingIndicatorState extends State<LxTypingIndicator>
   @override
   void initState() {
     super.initState();
-    _controller = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 1100),
+    _controller = AnimationController(vsync: this);
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _controller.duration = context.lxMotionDuration(
+      const Duration(milliseconds: 1100),
     );
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted && LxTokens.of(context).enableMotion) {
-        unawaited(_controller.repeat());
-      }
-    });
+    if (context.lxMotionEnabled) {
+      if (!_controller.isAnimating) unawaited(_controller.repeat());
+    } else {
+      _controller.stop();
+    }
   }
 
   @override
@@ -390,7 +395,7 @@ class _LxTypingIndicatorState extends State<LxTypingIndicator>
                   mainAxisSize: MainAxisSize.min,
                   children: List<Widget>.generate(3, (int i) {
                     final phase = (_controller.value * 2 * math.pi) - (i * 0.8);
-                    final offsetY = tokens.enableMotion
+                    final offsetY = context.lxMotionEnabled
                         ? math.sin(phase) * 3.0
                         : 0.0;
                     return Transform.translate(

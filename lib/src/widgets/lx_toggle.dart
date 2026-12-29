@@ -45,10 +45,10 @@ class LxSwitch extends StatelessWidget {
                 }
               : null,
           child: AnimatedOpacity(
-            duration: tokens.effectiveMotionDuration,
+            duration: context.lxMotionDuration(tokens.motionDuration),
             opacity: active ? 1 : 0.5,
             child: AnimatedContainer(
-              duration: tokens.effectiveMotionDuration,
+              duration: context.lxMotionDuration(tokens.motionDuration),
               curve: tokens.motionCurve,
               width: 50,
               height: 28,
@@ -65,7 +65,7 @@ class LxSwitch extends StatelessWidget {
                     : const <BoxShadow>[],
               ),
               child: AnimatedAlign(
-                duration: tokens.effectiveMotionDuration,
+                duration: context.lxMotionDuration(tokens.motionDuration),
                 curve: tokens.motionCurve,
                 alignment: value
                     ? AlignmentDirectional.centerEnd
@@ -186,7 +186,7 @@ class LxCheckboxTile extends StatelessWidget {
         child: Row(
           children: <Widget>[
             AnimatedContainer(
-              duration: tokens.effectiveMotionDuration,
+              duration: context.lxMotionDuration(tokens.motionDuration),
               width: 22,
               height: 22,
               decoration: BoxDecoration(

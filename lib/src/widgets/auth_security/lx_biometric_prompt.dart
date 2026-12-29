@@ -122,19 +122,30 @@ class _BiometricRingState extends State<_BiometricRing>
   @override
   void initState() {
     super.initState();
-    _controller = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 1400),
+    _controller = AnimationController(vsync: this);
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _controller.duration = context.lxMotionDuration(
+      const Duration(milliseconds: 1400),
     );
-    if (widget.scanning) _controller.repeat();
+    if (widget.scanning && context.lxMotionEnabled) {
+      if (!_controller.isAnimating) _controller.repeat();
+    } else {
+      _controller
+        ..stop()
+        ..value = 0;
+    }
   }
 
   @override
   void didUpdateWidget(covariant _BiometricRing oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (widget.scanning && !_controller.isAnimating) {
-      _controller.repeat();
-    } else if (!widget.scanning && _controller.isAnimating) {
+    if (widget.scanning && context.lxMotionEnabled) {
+      if (!_controller.isAnimating) _controller.repeat();
+    } else if (_controller.isAnimating) {
       _controller
         ..stop()
         ..value = 0;
@@ -178,7 +189,7 @@ class _BiometricRingState extends State<_BiometricRing>
             },
           ),
           AnimatedContainer(
-            duration: tokens.effectiveMotionDuration,
+            duration: context.lxMotionDuration(tokens.motionDuration),
             width: widget.size * 0.62,
             height: widget.size * 0.62,
             decoration: BoxDecoration(

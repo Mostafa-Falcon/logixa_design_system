@@ -168,7 +168,7 @@ class _LxSidebarState extends State<LxSidebar> {
           ? (_) => setState(() => _hoverPeeking = false)
           : null,
       child: AnimatedContainer(
-        duration: tokens.effectiveMotionDuration,
+        duration: context.lxMotionDuration(tokens.motionDuration),
         curve: tokens.motionCurve,
         width: width,
         decoration: BoxDecoration(
@@ -786,7 +786,7 @@ class _AccordionGroupCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final palette = tokens.palette;
     return AnimatedContainer(
-      duration: tokens.effectiveMotionDuration,
+      duration: context.lxMotionDuration(tokens.motionDuration),
       curve: tokens.motionCurve,
       margin: const EdgeInsets.only(bottom: 10),
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
@@ -855,7 +855,9 @@ class _AccordionGroupCard extends StatelessWidget {
                       ),
                       AnimatedRotation(
                         turns: isOpen ? 0.5 : 0,
-                        duration: tokens.effectiveMotionDuration,
+                        duration: context.lxMotionDuration(
+                          tokens.motionDuration,
+                        ),
                         child: Icon(
                           Icons.keyboard_arrow_down_rounded,
                           size: 18,
@@ -899,7 +901,7 @@ class _AccordionGroupCard extends StatelessWidget {
             crossFadeState: isOpen
                 ? CrossFadeState.showSecond
                 : CrossFadeState.showFirst,
-            duration: tokens.effectiveMotionDuration,
+            duration: context.lxMotionDuration(tokens.motionDuration),
           ),
         ],
       ),
@@ -990,7 +992,7 @@ class _SidebarNavTileState extends State<_SidebarNavTile> {
       child: GestureDetector(
         onTap: widget.onTap,
         child: AnimatedContainer(
-          duration: widget.tokens.effectiveMotionDuration,
+          duration: context.lxMotionDuration(widget.tokens.motionDuration),
           curve: widget.tokens.motionCurve,
           height: widget.compactChild ? 38 : 42,
           padding: EdgeInsets.symmetric(horizontal: widget.collapsed ? 0 : 10),
@@ -1096,7 +1098,9 @@ class _SidebarNavTileState extends State<_SidebarNavTile> {
                       const SizedBox(width: 4),
                       AnimatedRotation(
                         turns: widget.expandedSubmenu ? 0.5 : 0,
-                        duration: widget.tokens.effectiveMotionDuration,
+                        duration: context.lxMotionDuration(
+                          widget.tokens.motionDuration,
+                        ),
                         child: Icon(
                           Icons.keyboard_arrow_down_rounded,
                           size: 18,

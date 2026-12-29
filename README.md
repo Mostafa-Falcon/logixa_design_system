@@ -31,7 +31,7 @@ Current snapshot: **`1.3.3`**.
 
 ```yaml
 dependencies:
-  logixa_design_system: ^1.3.3
+  logixa_design_system: ^1.3.4
 ```
 
 Requires Dart `^3.13.0` and Flutter `>=3.47.0`.

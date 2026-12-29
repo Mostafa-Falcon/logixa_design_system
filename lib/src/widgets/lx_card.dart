@@ -133,7 +133,7 @@ class _LxCardState extends State<LxCard> {
     };
 
     final card = AnimatedContainer(
-      duration: tokens.effectiveMotionDuration,
+      duration: context.lxMotionDuration(tokens.motionDuration),
       curve: tokens.motionCurve,
       margin: widget.margin,
       decoration: decoration,

@@ -384,7 +384,7 @@ class _LxAutocompleteFieldState<T> extends State<LxAutocompleteField<T>> {
           },
         },
         child: AnimatedContainer(
-          duration: tokens.effectiveMotionDuration,
+          duration: context.lxMotionDuration(tokens.motionDuration),
           height: 48,
           padding: const EdgeInsets.symmetric(horizontal: 14),
           decoration: BoxDecoration(

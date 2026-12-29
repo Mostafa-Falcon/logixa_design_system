@@ -108,7 +108,7 @@ class _BottomNavItem extends StatelessWidget {
       behavior: HitTestBehavior.opaque,
       onTap: onTap,
       child: AnimatedContainer(
-        duration: tokens.effectiveMotionDuration,
+        duration: context.lxMotionDuration(tokens.motionDuration),
         curve: tokens.motionCurve,
         margin: const EdgeInsets.symmetric(horizontal: 2),
         padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),

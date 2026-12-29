@@ -92,7 +92,7 @@ class LxKanbanBoard extends StatelessWidget {
             builder: (context, candidates, rejected) {
               final hovering = candidates.isNotEmpty;
               return AnimatedContainer(
-                duration: tokens.effectiveMotionDuration,
+                duration: context.lxMotionDuration(tokens.motionDuration),
                 width: columnWidth,
                 padding: const EdgeInsets.all(12),
                 decoration: BoxDecoration(

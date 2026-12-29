@@ -180,8 +180,8 @@ class _LxDropdownState<T> extends State<LxDropdown<T>> {
                             onTap: isInteractive ? toggle : null,
                             child: AnimatedContainer(
                               duration: tokens.foundation.motion.resolve(
-                                tokens.effectiveMotionDuration,
-                                enabled: tokens.enableMotion,
+                                context.lxMotionDuration(tokens.motionDuration),
+                                enabled: context.lxMotionEnabled,
                               ),
                               height: controlHeight,
                               padding: const EdgeInsets.symmetric(
@@ -266,7 +266,9 @@ class _LxDropdownState<T> extends State<LxDropdown<T>> {
                                   ],
                                   AnimatedRotation(
                                     turns: isOpen ? 0.5 : 0,
-                                    duration: tokens.effectiveMotionDuration,
+                                    duration: context.lxMotionDuration(
+                                      tokens.motionDuration,
+                                    ),
                                     child: Icon(
                                       Icons.keyboard_arrow_down_rounded,
                                       size: 20,
@@ -770,7 +772,7 @@ class _LxMultiSelectDropdownState<T> extends State<LxMultiSelectDropdown<T>> {
                   child: GestureDetector(
                     onTap: toggle,
                     child: AnimatedContainer(
-                      duration: tokens.effectiveMotionDuration,
+                      duration: context.lxMotionDuration(tokens.motionDuration),
                       height: controlHeight,
                       padding: const EdgeInsets.symmetric(horizontal: 14),
                       decoration: BoxDecoration(
@@ -827,7 +829,9 @@ class _LxMultiSelectDropdownState<T> extends State<LxMultiSelectDropdown<T>> {
                           ],
                           AnimatedRotation(
                             turns: isOpen ? 0.5 : 0,
-                            duration: tokens.effectiveMotionDuration,
+                            duration: context.lxMotionDuration(
+                              tokens.motionDuration,
+                            ),
                             child: Icon(
                               Icons.keyboard_arrow_down_rounded,
                               size: 20,

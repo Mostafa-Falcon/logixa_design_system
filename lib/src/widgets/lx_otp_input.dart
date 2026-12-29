@@ -101,7 +101,7 @@ class _LxOtpInputState extends State<LxOtpInput> {
                   width: 46,
                   height: 54,
                   child: AnimatedContainer(
-                    duration: tokens.effectiveMotionDuration,
+                    duration: context.lxMotionDuration(tokens.motionDuration),
                     decoration: BoxDecoration(
                       gradient: palette.cardGradient,
                       borderRadius: BorderRadius.circular(13),

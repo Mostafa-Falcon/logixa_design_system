@@ -12,6 +12,7 @@ import 'package:logixa_design_system/src/widgets/lx_empty_state.dart';
 import 'package:logixa_design_system/src/widgets/lx_pagination.dart';
 import 'package:logixa_design_system/src/widgets/lx_search_bar.dart';
 import 'package:logixa_design_system/src/widgets/lx_skeleton.dart';
+import 'package:logixa_design_system/src/widgets/lx_virtual_table.dart';
 
 /// Column definition for [LxEnterpriseTable].
 @immutable
@@ -196,6 +197,40 @@ class _LxEnterpriseTableState<T> extends State<LxEnterpriseTable<T>> {
         _visibleKeys.add(key);
       }
     });
+  }
+
+  /// Builds a header cell, adding the sort affordance when the column is
+  /// sortable.
+  Widget _buildHeaderCell(LxTableColumn<T> col) {
+    if (col.sortValue == null) return Text(col.label);
+    final tokens = LxTokens.of(context);
+    final palette = tokens.palette;
+    return InkWell(
+      onTap: () => _toggleSort(col.key),
+      borderRadius: BorderRadius.circular(6),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: <Widget>[
+          Flexible(
+            child: Text(
+              col.label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            ),
+          ),
+          const SizedBox(width: 4),
+          Icon(
+            _sortKey == col.key
+                ? (_sortAsc
+                      ? Icons.arrow_upward_rounded
+                      : Icons.arrow_downward_rounded)
+                : Icons.swap_vert_rounded,
+            size: 15,
+            color: _sortKey == col.key ? palette.primary : palette.textMuted,
+          ),
+        ],
+      ),
+    );
   }
 
   @override
@@ -410,16 +445,110 @@ class _LxEnterpriseTableState<T> extends State<LxEnterpriseTable<T>> {
       tableBody = LayoutBuilder(
         builder: (BuildContext context, BoxConstraints constraints) {
           final headingHeight = _compact ? 42.0 : 48.0;
-          final minRowHeight = _compact ? 42.0 : 52.0;
-          final maxRowHeight = _compact ? 50.0 : 62.0;
+          final rowHeight = _compact
+              ? kLxTableCompactRowHeight
+              : kLxTableRowHeight;
+          final viewportWidth =
+              constraints.hasBoundedWidth && constraints.maxWidth.isFinite
+              ? constraints.maxWidth
+              : 0.0;
+          final minTableWidth = viewportWidth.clamp(0.0, double.infinity);
           final stickyCount = widget.stickyLeadingColumns.clamp(
             0,
             visibleColumns.length,
           );
 
+          // When the caller pins leading columns we render two side-by-side
+          // virtualized tables: the fixed left segment and the horizontally
+          // scrollable right segment.
           if (stickyCount > 0 && visibleColumns.isNotEmpty) {
             final stickyCols = visibleColumns.sublist(0, stickyCount);
             final scrollableCols = visibleColumns.sublist(stickyCount);
+            final hasScrollable = scrollableCols.isNotEmpty;
+            final hasActions = widget.rowActionsBuilder != null;
+
+            final stickyWidth = math.min(
+              minTableWidth * 0.45,
+              math.max(180, stickyCols.length * 140 + 70).toDouble(),
+            );
+            final scrollableWidth = hasScrollable || hasActions
+                ? math.max(minTableWidth - stickyWidth, 320).toDouble()
+                : 0.0;
+
+            final stickyHeader = <Widget>[
+              if (widget.selectable)
+                Checkbox(
+                  value: allPageSelected,
+                  onChanged: (bool? v) {
+                    setState(() {
+                      if (v ?? false) {
+                        _selected.addAll(pageItems);
+                      } else {
+                        _selected.removeAll(pageItems);
+                      }
+                    });
+                  },
+                ),
+              for (final col in stickyCols) _buildHeaderCell(col),
+            ];
+            final scrollableHeader = <Widget>[
+              for (final col in scrollableCols) _buildHeaderCell(col),
+              if (hasActions) const Text('الخيارات'),
+            ];
+
+            final stickyTable = LxVirtualTable(
+              columns: stickyHeader,
+              rowCount: pageItems.length,
+              minTableWidth: stickyWidth,
+              columnSpacing: 18,
+              horizontalMargin: 14,
+              headingHeight: headingHeight,
+              rowHeight: rowHeight,
+              rowBuilder: (BuildContext context, int index) {
+                final item = pageItems[index];
+                return <Widget>[
+                  if (widget.selectable)
+                    Checkbox(
+                      value: _selected.contains(item),
+                      onChanged: (bool? v) {
+                        setState(() {
+                          if (v ?? false) {
+                            _selected.add(item);
+                          } else {
+                            _selected.remove(item);
+                          }
+                        });
+                      },
+                    ),
+                  for (final col in stickyCols) col.cellBuilder(context, item),
+                ];
+              },
+            );
+
+            final scrollableTable = hasScrollable || hasActions
+                ? LxVirtualTable(
+                    columns: scrollableHeader,
+                    rowCount: pageItems.length,
+                    minTableWidth: scrollableWidth,
+                    columnSpacing: 22,
+                    horizontalMargin: 18,
+                    headingHeight: headingHeight,
+                    rowHeight: rowHeight,
+                    rowBuilder: (BuildContext context, int index) {
+                      final item = pageItems[index];
+                      return <Widget>[
+                        for (final col in scrollableCols)
+                          col.cellBuilder(context, item),
+                        if (hasActions)
+                          LxActionMenu<String>(
+                            items: widget.rowActionsBuilder!(item),
+                            onSelected: (String action) =>
+                                widget.onRowAction?.call(item, action),
+                          ),
+                      ];
+                    },
+                  )
+                : null;
 
             return Row(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -438,295 +567,74 @@ class _LxEnterpriseTableState<T> extends State<LxEnterpriseTable<T>> {
                       ),
                     ],
                   ),
-                  child: DataTable(
-                    headingRowHeight: headingHeight,
-                    dataRowMinHeight: minRowHeight,
-                    dataRowMaxHeight: maxRowHeight,
-                    columnSpacing: 18,
-                    horizontalMargin: 14,
-                    headingRowColor: WidgetStateProperty.all(
-                      palette.effectiveSurfaceSubtle,
-                    ),
-                    headingTextStyle: tokens.label,
-                    dataTextStyle: tokens.body,
-                    border: TableBorder(
-                      horizontalInside: BorderSide(
-                        color: palette.border.withValues(alpha: 0.65),
-                      ),
-                    ),
-                    columns: <DataColumn>[
-                      if (widget.selectable)
-                        DataColumn(
-                          label: Checkbox(
-                            value: allPageSelected,
-                            onChanged: (bool? v) {
-                              setState(() {
-                                if (v ?? false) {
-                                  _selected.addAll(pageItems);
-                                } else {
-                                  _selected.removeAll(pageItems);
-                                }
-                              });
-                            },
-                          ),
-                        ),
-                      for (final col in stickyCols)
-                        DataColumn(
-                          numeric: col.numeric,
-                          label: col.sortValue == null
-                              ? Text(col.label)
-                              : InkWell(
-                                  onTap: () => _toggleSort(col.key),
-                                  borderRadius: BorderRadius.circular(6),
-                                  child: Row(
-                                    mainAxisSize: MainAxisSize.min,
-                                    children: <Widget>[
-                                      Text(col.label),
-                                      const SizedBox(width: 4),
-                                      Icon(
-                                        _sortKey == col.key
-                                            ? (_sortAsc
-                                                  ? Icons.arrow_upward_rounded
-                                                  : Icons
-                                                        .arrow_downward_rounded)
-                                            : Icons.swap_vert_rounded,
-                                        size: 15,
-                                        color: _sortKey == col.key
-                                            ? palette.primary
-                                            : palette.textMuted,
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                        ),
-                    ],
-                    rows: <DataRow>[
-                      for (final item in pageItems)
-                        DataRow(
-                          selected: _selected.contains(item),
-                          onSelectChanged: widget.onRowTap != null
-                              ? (_) => widget.onRowTap!(item)
-                              : null,
-                          cells: <DataCell>[
-                            if (widget.selectable)
-                              DataCell(
-                                Checkbox(
-                                  value: _selected.contains(item),
-                                  onChanged: (bool? v) {
-                                    setState(() {
-                                      if (v ?? false) {
-                                        _selected.add(item);
-                                      } else {
-                                        _selected.remove(item);
-                                      }
-                                    });
-                                  },
-                                ),
-                              ),
-                            for (final col in stickyCols)
-                              DataCell(col.cellBuilder(context, item)),
-                          ],
-                        ),
-                    ],
-                  ),
+                  child: SizedBox(width: stickyWidth, child: stickyTable),
                 ),
-                Expanded(
-                  child: SingleChildScrollView(
-                    scrollDirection: Axis.horizontal,
-                    child: ConstrainedBox(
-                      constraints: BoxConstraints(
-                        minWidth: math.max(
-                          0,
-                          constraints.maxWidth -
-                              (stickyCols.length * 140.0 +
-                                  (widget.selectable ? 50.0 : 0.0)),
-                        ),
-                      ),
-                      child: DataTable(
-                        headingRowHeight: headingHeight,
-                        dataRowMinHeight: minRowHeight,
-                        dataRowMaxHeight: maxRowHeight,
-                        columnSpacing: 22,
-                        horizontalMargin: 18,
-                        headingRowColor: WidgetStateProperty.all(
-                          palette.effectiveSurfaceSubtle,
-                        ),
-                        headingTextStyle: tokens.label,
-                        dataTextStyle: tokens.body,
-                        border: TableBorder(
-                          horizontalInside: BorderSide(
-                            color: palette.border.withValues(alpha: 0.65),
-                          ),
-                        ),
-                        columns: <DataColumn>[
-                          for (final col in scrollableCols)
-                            DataColumn(
-                              numeric: col.numeric,
-                              label: col.sortValue == null
-                                  ? Text(col.label)
-                                  : InkWell(
-                                      onTap: () => _toggleSort(col.key),
-                                      borderRadius: BorderRadius.circular(6),
-                                      child: Row(
-                                        mainAxisSize: MainAxisSize.min,
-                                        children: <Widget>[
-                                          Text(col.label),
-                                          const SizedBox(width: 4),
-                                          Icon(
-                                            _sortKey == col.key
-                                                ? (_sortAsc
-                                                      ? Icons
-                                                            .arrow_upward_rounded
-                                                      : Icons
-                                                            .arrow_downward_rounded)
-                                                : Icons.swap_vert_rounded,
-                                            size: 15,
-                                            color: _sortKey == col.key
-                                                ? palette.primary
-                                                : palette.textMuted,
-                                          ),
-                                        ],
-                                      ),
-                                    ),
-                            ),
-                          if (widget.rowActionsBuilder != null)
-                            const DataColumn(label: Text('الخيارات')),
-                        ],
-                        rows: <DataRow>[
-                          for (final item in pageItems)
-                            DataRow(
-                              selected: _selected.contains(item),
-                              onSelectChanged: widget.onRowTap != null
-                                  ? (_) => widget.onRowTap!(item)
-                                  : null,
-                              cells: <DataCell>[
-                                for (final col in scrollableCols)
-                                  DataCell(col.cellBuilder(context, item)),
-                                if (widget.rowActionsBuilder != null)
-                                  DataCell(
-                                    LxActionMenu<String>(
-                                      items: widget.rowActionsBuilder!(item),
-                                      onSelected: (String action) => widget
-                                          .onRowAction
-                                          ?.call(item, action),
-                                    ),
-                                  ),
-                              ],
-                            ),
-                        ],
+                if (scrollableTable != null)
+                  Expanded(
+                    child: SingleChildScrollView(
+                      scrollDirection: Axis.horizontal,
+                      child: SizedBox(
+                        width: scrollableWidth,
+                        child: scrollableTable,
                       ),
                     ),
                   ),
-                ),
               ],
             );
           }
 
-          return SingleChildScrollView(
-            scrollDirection: Axis.horizontal,
-            child: ConstrainedBox(
-              constraints: BoxConstraints(minWidth: constraints.maxWidth),
-              child: DataTable(
-                headingRowHeight: headingHeight,
-                dataRowMinHeight: minRowHeight,
-                dataRowMaxHeight: maxRowHeight,
-                columnSpacing: 22,
-                horizontalMargin: 18,
-                headingRowColor: WidgetStateProperty.all(
-                  palette.effectiveSurfaceSubtle,
-                ),
-                headingTextStyle: tokens.label,
-                dataTextStyle: tokens.body,
-                border: TableBorder(
-                  horizontalInside: BorderSide(
-                    color: palette.border.withValues(alpha: 0.65),
-                  ),
-                ),
-                columns: <DataColumn>[
-                  if (widget.selectable)
-                    DataColumn(
-                      label: Checkbox(
-                        value: allPageSelected,
-                        onChanged: (bool? v) {
-                          setState(() {
-                            if (v ?? false) {
-                              _selected.addAll(pageItems);
-                            } else {
-                              _selected.removeAll(pageItems);
-                            }
-                          });
-                        },
-                      ),
-                    ),
-                  for (final col in visibleColumns)
-                    DataColumn(
-                      numeric: col.numeric,
-                      label: col.sortValue == null
-                          ? Text(col.label)
-                          : InkWell(
-                              onTap: () => _toggleSort(col.key),
-                              borderRadius: BorderRadius.circular(6),
-                              child: Row(
-                                mainAxisSize: MainAxisSize.min,
-                                children: <Widget>[
-                                  Text(col.label),
-                                  const SizedBox(width: 4),
-                                  Icon(
-                                    _sortKey == col.key
-                                        ? (_sortAsc
-                                              ? Icons.arrow_upward_rounded
-                                              : Icons.arrow_downward_rounded)
-                                        : Icons.swap_vert_rounded,
-                                    size: 15,
-                                    color: _sortKey == col.key
-                                        ? palette.primary
-                                        : palette.textMuted,
-                                  ),
-                                ],
-                              ),
-                            ),
-                    ),
-                  if (widget.rowActionsBuilder != null)
-                    const DataColumn(label: Text('الخيارات')),
-                ],
-                rows: <DataRow>[
-                  for (final item in pageItems)
-                    DataRow(
-                      selected: _selected.contains(item),
-                      onSelectChanged: widget.onRowTap != null
-                          ? (_) => widget.onRowTap!(item)
-                          : null,
-                      cells: <DataCell>[
-                        if (widget.selectable)
-                          DataCell(
-                            Checkbox(
-                              value: _selected.contains(item),
-                              onChanged: (bool? v) {
-                                setState(() {
-                                  if (v ?? false) {
-                                    _selected.add(item);
-                                  } else {
-                                    _selected.remove(item);
-                                  }
-                                });
-                              },
-                            ),
-                          ),
-                        for (final col in visibleColumns)
-                          DataCell(col.cellBuilder(context, item)),
-                        if (widget.rowActionsBuilder != null)
-                          DataCell(
-                            LxActionMenu<String>(
-                              items: widget.rowActionsBuilder!(item),
-                              onSelected: (String action) =>
-                                  widget.onRowAction?.call(item, action),
-                            ),
-                          ),
-                      ],
-                    ),
-                ],
+          final columns = <Widget>[
+            if (widget.selectable)
+              Checkbox(
+                value: allPageSelected,
+                onChanged: (bool? v) {
+                  setState(() {
+                    if (v ?? false) {
+                      _selected.addAll(pageItems);
+                    } else {
+                      _selected.removeAll(pageItems);
+                    }
+                  });
+                },
               ),
-            ),
+            for (final col in visibleColumns) _buildHeaderCell(col),
+            if (widget.rowActionsBuilder != null) const Text('الخيارات'),
+          ];
+
+          return LxVirtualTable(
+            columns: columns,
+            rowCount: pageItems.length,
+            minTableWidth: minTableWidth,
+            columnSpacing: 22,
+            horizontalMargin: 18,
+            headingHeight: headingHeight,
+            rowHeight: rowHeight,
+            rowBuilder: (BuildContext context, int index) {
+              final item = pageItems[index];
+              return <Widget>[
+                if (widget.selectable)
+                  Checkbox(
+                    value: _selected.contains(item),
+                    onChanged: (bool? v) {
+                      setState(() {
+                        if (v ?? false) {
+                          _selected.add(item);
+                        } else {
+                          _selected.remove(item);
+                        }
+                      });
+                    },
+                  ),
+                for (final col in visibleColumns)
+                  col.cellBuilder(context, item),
+                if (widget.rowActionsBuilder != null)
+                  LxActionMenu<String>(
+                    items: widget.rowActionsBuilder!(item),
+                    onSelected: (String action) =>
+                        widget.onRowAction?.call(item, action),
+                  ),
+              ];
+            },
           );
         },
       );

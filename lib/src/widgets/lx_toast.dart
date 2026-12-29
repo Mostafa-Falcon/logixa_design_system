@@ -519,16 +519,21 @@ class _AnimatedToastCardState extends State<_AnimatedToastCard>
   @override
   void initState() {
     super.initState();
-    final tokens = widget.data.tokens;
-    _entryController = AnimationController(
-      vsync: this,
-      duration: tokens.enableMotion
-          ? const Duration(milliseconds: 240)
-          : Duration.zero,
-    );
-    _entryController.forward();
-
+    _entryController = AnimationController(vsync: this);
     _configureProgressTimer();
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    // Resolve the entry duration from the active motion context so both the
+    // token switch and platform/adaptive reduced-motion are honored.
+    _entryController.duration = context.lxMotionDuration(
+      const Duration(milliseconds: 240),
+    );
+    if (!_entryController.isAnimating && !_entryController.isCompleted) {
+      _entryController.forward();
+    }
   }
 
   @override
@@ -568,7 +573,7 @@ class _AnimatedToastCardState extends State<_AnimatedToastCard>
     if (_closing) return;
     _closing = true;
     _progressController?.stop();
-    if (widget.data.tokens.enableMotion && mounted) {
+    if (mounted && context.lxMotionEnabled) {
       await _entryController.reverse();
     }
     widget.onDismiss();

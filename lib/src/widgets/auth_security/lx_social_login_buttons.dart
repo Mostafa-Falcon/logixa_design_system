@@ -124,7 +124,7 @@ class _SocialButtonState extends State<_SocialButton> {
           behavior: HitTestBehavior.opaque,
           onTap: enabled ? widget.onTap : null,
           child: AnimatedContainer(
-            duration: tokens.effectiveMotionDuration,
+            duration: context.lxMotionDuration(tokens.motionDuration),
             height: widget.compact ? 50 : 48,
             padding: EdgeInsets.symmetric(
               horizontal: widget.showLabel ? 16 : 0,

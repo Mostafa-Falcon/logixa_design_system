@@ -125,7 +125,7 @@ class _LxSpeedDialState extends State<LxSpeedDial> {
               child: GestureDetector(
                 onTap: _toggle,
                 child: AnimatedContainer(
-                  duration: tokens.effectiveMotionDuration,
+                  duration: context.lxMotionDuration(tokens.motionDuration),
                   width: 56,
                   height: 56,
                   decoration: BoxDecoration(
@@ -138,7 +138,7 @@ class _LxSpeedDialState extends State<LxSpeedDial> {
                   ),
                   child: AnimatedRotation(
                     turns: _open ? 0.125 : 0,
-                    duration: tokens.effectiveMotionDuration,
+                    duration: context.lxMotionDuration(tokens.motionDuration),
                     child: Icon(
                       _open ? widget.activeIcon : widget.icon,
                       size: 26,

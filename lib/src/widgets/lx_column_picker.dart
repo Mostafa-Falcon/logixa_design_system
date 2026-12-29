@@ -69,7 +69,7 @@ class _LxColumnPickerState extends State<LxColumnPicker> {
             child: GestureDetector(
               onTap: toggle,
               child: AnimatedContainer(
-                duration: tokens.effectiveMotionDuration,
+                duration: context.lxMotionDuration(tokens.motionDuration),
                 height: 40,
                 padding: const EdgeInsets.symmetric(horizontal: 14),
                 decoration: BoxDecoration(
@@ -137,7 +137,9 @@ class _LxColumnPickerState extends State<LxColumnPicker> {
                     borderRadius: BorderRadius.circular(10),
                     onTap: () => widget.onToggle(col.key),
                     child: AnimatedContainer(
-                      duration: const Duration(milliseconds: 120),
+                      duration: context.lxMotionDuration(
+                        const Duration(milliseconds: 120),
+                      ),
                       margin: const EdgeInsets.symmetric(vertical: 1.5),
                       padding: const EdgeInsets.symmetric(
                         horizontal: 10,

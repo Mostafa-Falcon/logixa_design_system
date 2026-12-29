@@ -108,7 +108,9 @@ class _LxExpansionCardState extends State<LxExpansionCard> {
                       ],
                       AnimatedRotation(
                         turns: _expanded ? 0.5 : 0,
-                        duration: tokens.effectiveMotionDuration,
+                        duration: context.lxMotionDuration(
+                          tokens.motionDuration,
+                        ),
                         child: Icon(
                           Icons.keyboard_arrow_down_rounded,
                           color: palette.textSecondary,
@@ -135,7 +137,7 @@ class _LxExpansionCardState extends State<LxExpansionCard> {
             crossFadeState: _expanded
                 ? CrossFadeState.showSecond
                 : CrossFadeState.showFirst,
-            duration: tokens.effectiveMotionDuration,
+            duration: context.lxMotionDuration(tokens.motionDuration),
           ),
         ],
       ),

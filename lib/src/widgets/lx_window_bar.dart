@@ -307,7 +307,9 @@ class _WinButtonState extends State<_WinButton> {
         child: GestureDetector(
           onTap: widget.onTap,
           child: AnimatedContainer(
-            duration: const Duration(milliseconds: 140),
+            duration: context.lxMotionDuration(
+              const Duration(milliseconds: 140),
+            ),
             width: 34,
             height: 28,
             decoration: BoxDecoration(

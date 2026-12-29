@@ -29,15 +29,20 @@ class _LxSkeletonState extends State<LxSkeleton> with TickerProviderStateMixin {
   @override
   void initState() {
     super.initState();
-    _controller = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 1400),
+    _controller = AnimationController(vsync: this);
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _controller.duration = context.lxMotionDuration(
+      const Duration(milliseconds: 1400),
     );
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted && LxTokens.of(context).enableMotion) {
-        unawaited(_controller.repeat());
-      }
-    });
+    if (context.lxMotionEnabled) {
+      if (!_controller.isAnimating) unawaited(_controller.repeat());
+    } else {
+      _controller.stop();
+    }
   }
 
   @override
@@ -60,6 +65,7 @@ class _LxSkeletonState extends State<LxSkeleton> with TickerProviderStateMixin {
         ? null
         : BorderRadius.circular(widget.radius ?? 8);
 
+    final motionEnabled = context.lxMotionEnabled;
     return AnimatedBuilder(
       animation: _controller,
       builder: (BuildContext context, Widget? _) {
@@ -70,14 +76,14 @@ class _LxSkeletonState extends State<LxSkeleton> with TickerProviderStateMixin {
           decoration: BoxDecoration(
             shape: widget.circle ? BoxShape.circle : BoxShape.rectangle,
             borderRadius: borderRadius,
-            gradient: tokens.enableMotion
+            gradient: motionEnabled
                 ? LinearGradient(
                     begin: Alignment(shift - 0.6, -0.2),
                     end: Alignment(shift + 0.6, 0.2),
                     colors: <Color>[base, highlight, base],
                   )
                 : null,
-            color: tokens.enableMotion ? null : base,
+            color: motionEnabled ? null : base,
           ),
         );
       },

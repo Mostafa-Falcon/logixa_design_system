@@ -318,7 +318,7 @@ class _LxPopoverState extends State<LxPopover> with TickerProviderStateMixin {
     // The open animation follows the theme's motion tokens and the unified
     // reduced-motion rule (token switch, platform flag and adaptive policy).
     final motionEnabled = context.lxMotionEnabled;
-    _animController.duration = tokens.effectiveMotionDuration;
+    _animController.duration = context.lxMotionDuration(tokens.motionDuration);
     if (motionEnabled) {
       _animController.forward(from: 0);
     } else {

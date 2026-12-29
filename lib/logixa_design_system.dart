@@ -117,6 +117,7 @@ export 'src/widgets/lx_toast.dart';
 export 'src/widgets/lx_toggle.dart';
 export 'src/widgets/lx_tooltip.dart';
 export 'src/widgets/lx_tree_view.dart';
+export 'src/widgets/lx_virtual_table.dart';
 export 'src/widgets/lx_visual_effects.dart';
 export 'src/widgets/lx_visual_engine.dart';
 export 'src/widgets/lx_window_bar.dart';

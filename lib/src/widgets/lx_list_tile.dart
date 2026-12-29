@@ -52,7 +52,7 @@ class _LxListTileState extends State<LxListTile> {
     final tile = GestureDetector(
       onTap: widget.onTap,
       child: AnimatedContainer(
-        duration: tokens.effectiveMotionDuration,
+        duration: context.lxMotionDuration(tokens.motionDuration),
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
         decoration: BoxDecoration(
           gradient: widget.elevated ? palette.cardGradient : null,

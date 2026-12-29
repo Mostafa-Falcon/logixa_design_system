@@ -77,7 +77,7 @@ class _TimelineRow extends StatelessWidget {
           Column(
             children: <Widget>[
               AnimatedContainer(
-                duration: tokens.effectiveMotionDuration,
+                duration: context.lxMotionDuration(tokens.motionDuration),
                 width: 30,
                 height: 30,
                 decoration: BoxDecoration(

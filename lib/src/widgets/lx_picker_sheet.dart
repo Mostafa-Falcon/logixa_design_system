@@ -113,7 +113,7 @@ class _PickerSheetContentState<T> extends State<_PickerSheetContent<T>> {
                   borderRadius: BorderRadius.circular(12),
                   onTap: () => Navigator.of(context).pop(item),
                   child: AnimatedContainer(
-                    duration: tokens.effectiveMotionDuration,
+                    duration: context.lxMotionDuration(tokens.motionDuration),
                     padding: const EdgeInsets.symmetric(
                       horizontal: 12,
                       vertical: 10,

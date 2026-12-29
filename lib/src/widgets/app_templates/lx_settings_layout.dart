@@ -301,7 +301,7 @@ class LxSettingsLayout extends StatelessWidget {
           ),
         ),
         AnimatedSwitcher(
-          duration: tokens.effectiveMotionDuration,
+          duration: context.lxMotionDuration(tokens.motionDuration),
           child: !dirty
               ? const SizedBox.shrink()
               : Container(

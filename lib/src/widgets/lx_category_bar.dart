@@ -83,7 +83,7 @@ class _CategoryPill<T> extends StatelessWidget {
           child: GestureDetector(
             onTap: onTap,
             child: AnimatedContainer(
-              duration: tokens.effectiveMotionDuration,
+              duration: context.lxMotionDuration(tokens.motionDuration),
               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
               decoration: BoxDecoration(
                 gradient: active ? p.primaryGradient : p.cardGradient,

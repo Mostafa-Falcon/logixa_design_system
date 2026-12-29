@@ -338,7 +338,7 @@ class _NavbarIconButtonState extends State<_NavbarIconButton> {
         child: GestureDetector(
           onTap: widget.onTap,
           child: AnimatedContainer(
-            duration: tokens.effectiveMotionDuration,
+            duration: context.lxMotionDuration(tokens.motionDuration),
             width: 38,
             height: 38,
             decoration: BoxDecoration(

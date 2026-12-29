@@ -1,5 +1,29 @@
 # Changelog
 
+## 1.3.4
+
+- **Virtualized tables (`LxVirtualTable`).** `LxDataTable` and the desktop
+  body of `LxEnterpriseTable` now render rows through a pinned-header
+  `ListView.builder` with a fixed `itemExtent` and an overscan `cacheExtent`
+  instead of building every `DataRow` up front. Large datasets stay responsive
+  and memory-flat, horizontal scrolling still aligns the header with the
+  body, sticky leading columns are preserved through two synchronized
+  virtualized tables, and an unbounded-height parent falls back to a bounded
+  420 px viewport instead of throwing. New `LxVirtualTable` is exported for
+  custom tables; `LxDataTable` and `LxEnterpriseTable` public APIs are
+  unchanged.
+- **Platform reduced motion everywhere.** Every animated widget now resolves
+  its duration through `context.lxMotionDuration(...)` / checks
+  `context.lxMotionEnabled`, so `MediaQuery.disableAnimations` (iOS/Android
+  accessibility setting) stops continuous animations as well as the token
+  flag. Controllers whose durations were fixed at construction
+  (`LxToast`, `LxSkeleton`, `LxLoader`, `LxTypingIndicator`, `LxBrandMark`,
+  `LxBiometricPrompt`, `LxWizard`) now adopt the reduced-motion duration in
+  `didChangeDependencies`, and 5 new lifecycle tests cover the platform
+  flag.
+- Total suite: 360/360 passing, `flutter analyze --fatal-infos` clean,
+  12/12 golden baselines unchanged.
+
 ## 1.3.3
 
 - **Added the standard Logixa badge header, ecosystem table, License and

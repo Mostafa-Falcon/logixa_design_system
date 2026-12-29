@@ -123,7 +123,7 @@ class _PlanCard extends StatelessWidget {
       child: GestureDetector(
         onTap: onTap,
         child: AnimatedContainer(
-          duration: tokens.effectiveMotionDuration,
+          duration: context.lxMotionDuration(tokens.motionDuration),
           curve: Curves.easeOut,
           padding: const EdgeInsets.all(20),
           decoration: BoxDecoration(

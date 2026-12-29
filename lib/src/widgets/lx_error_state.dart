@@ -138,7 +138,7 @@ class LxOfflineBanner extends StatelessWidget {
 
     return AnimatedCrossFade(
       duration: tokens.foundation.motion.resolve(
-        tokens.effectiveMotionDuration,
+        context.lxMotionDuration(tokens.motionDuration),
         enabled: tokens.effectiveMotionEnabled,
       ),
       crossFadeState: isOffline

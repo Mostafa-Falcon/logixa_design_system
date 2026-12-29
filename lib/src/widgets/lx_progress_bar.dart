@@ -64,9 +64,9 @@ class LxProgressBar extends StatelessWidget {
               alignment: AlignmentDirectional.centerStart,
               child: TweenAnimationBuilder<double>(
                 tween: Tween<double>(begin: 0, end: clamped),
-                duration: tokens.enableMotion
-                    ? const Duration(milliseconds: 450)
-                    : Duration.zero,
+                duration: context.lxMotionDuration(
+                  const Duration(milliseconds: 450),
+                ),
                 curve: tokens.motionCurve,
                 builder: (BuildContext context, double v, Widget? _) {
                   return FractionallySizedBox(

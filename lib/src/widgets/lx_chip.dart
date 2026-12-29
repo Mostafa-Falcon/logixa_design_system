@@ -53,7 +53,7 @@ class LxChip extends StatelessWidget {
     final borderColor = selected ? palette.primary : palette.border;
 
     final chipBody = AnimatedContainer(
-      duration: tokens.effectiveMotionDuration,
+      duration: context.lxMotionDuration(tokens.motionDuration),
       curve: tokens.motionCurve,
       padding: EdgeInsets.symmetric(
         horizontal: tokens.spacing.sm + 2,

@@ -77,7 +77,7 @@ class LxStepIndicator extends StatelessWidget {
                   child: Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 6),
                     child: AnimatedContainer(
-                      duration: tokens.effectiveMotionDuration,
+                      duration: context.lxMotionDuration(tokens.motionDuration),
                       height: 2.4,
                       decoration: BoxDecoration(
                         color: _isDone(i)
@@ -306,7 +306,7 @@ class _LxWizardState extends State<LxWizard> {
         _ShakeOnDemand(
           trigger: ValueKey<int>(_index),
           shaking: _step.shake,
-          enabled: tokens.enableMotion,
+          enabled: context.lxMotionEnabled,
           child: LxCard(
             padding: const EdgeInsets.all(22),
             accentColor: palette.primary,
@@ -378,7 +378,7 @@ class _LxWizardState extends State<LxWizard> {
                 ),
                 const SizedBox(height: 18),
                 AnimatedSwitcher(
-                  duration: tokens.effectiveMotionDuration,
+                  duration: context.lxMotionDuration(tokens.motionDuration),
                   child: KeyedSubtree(
                     key: ValueKey<int>(_index),
                     child: _step.content,
@@ -465,11 +465,18 @@ class _ShakeOnDemandState extends State<_ShakeOnDemand>
   @override
   void initState() {
     super.initState();
-    _controller = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 420),
+    _controller = AnimationController(vsync: this);
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _controller.duration = context.lxMotionDuration(
+      const Duration(milliseconds: 420),
     );
-    if (widget.shaking && widget.enabled) _controller.forward();
+    if (widget.shaking && widget.enabled && context.lxMotionEnabled) {
+      _controller.forward();
+    }
   }
 
   @override
@@ -477,7 +484,8 @@ class _ShakeOnDemandState extends State<_ShakeOnDemand>
     super.didUpdateWidget(oldWidget);
     if (widget.trigger != oldWidget.trigger &&
         widget.shaking &&
-        widget.enabled) {
+        widget.enabled &&
+        context.lxMotionEnabled) {
       _controller
         ..reset()
         ..forward();

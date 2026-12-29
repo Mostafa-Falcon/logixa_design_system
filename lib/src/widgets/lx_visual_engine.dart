@@ -285,9 +285,9 @@ class _LxMaterialSurfaceState extends State<LxMaterialSurface> {
               Positioned.fill(
                 child: IgnorePointer(
                   child: AnimatedContainer(
-                    duration: reduceMotion
-                        ? Duration.zero
-                        : const Duration(milliseconds: 180),
+                    duration: context.lxMotionDuration(
+                      const Duration(milliseconds: 180),
+                    ),
                     decoration: BoxDecoration(
                       gradient: RadialGradient(
                         center: lightAlignment,
@@ -736,7 +736,7 @@ class _LxAmbientSceneState extends State<LxAmbientScene> {
       child: widget.child,
     );
     final ambient = theme.ambient;
-    final reduce = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+    final reduce = !context.lxMotionEnabled;
     final active = widget.enabled && ambient.enabled && !reduce;
     final scheme = Theme.of(context).colorScheme;
     final accent = ambient.color ?? scheme.primary;
@@ -762,9 +762,9 @@ class _LxAmbientSceneState extends State<LxAmbientScene> {
                   Positioned.fill(
                     child: IgnorePointer(
                       child: AnimatedContainer(
-                        duration: reduce
-                            ? Duration.zero
-                            : const Duration(milliseconds: 220),
+                        duration: context.lxMotionDuration(
+                          const Duration(milliseconds: 220),
+                        ),
                         curve: Curves.easeOutCubic,
                         padding: widget.padding,
                         decoration: BoxDecoration(

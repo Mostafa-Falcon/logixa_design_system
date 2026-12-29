@@ -39,18 +39,24 @@ class _LxLoaderState extends State<LxLoader> with TickerProviderStateMixin {
   @override
   void initState() {
     super.initState();
-    _controller = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 1100),
+    _controller = AnimationController(vsync: this);
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _controller.duration = context.lxMotionDuration(
+      const Duration(milliseconds: 1100),
     );
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted &&
-          LxTokens.of(context).enableMotion &&
-          (widget.variant == LxLoaderVariant.pulseDots ||
-              widget.variant == LxLoaderVariant.ring3D)) {
-        unawaited(_controller.repeat());
-      }
-    });
+    final shouldAnimate =
+        context.lxMotionEnabled &&
+        (widget.variant == LxLoaderVariant.pulseDots ||
+            widget.variant == LxLoaderVariant.ring3D);
+    if (shouldAnimate) {
+      if (!_controller.isAnimating) unawaited(_controller.repeat());
+    } else {
+      _controller.stop();
+    }
   }
 
   @override
@@ -64,6 +70,7 @@ class _LxLoaderState extends State<LxLoader> with TickerProviderStateMixin {
     final tokens = LxTokens.of(context);
     final palette = tokens.palette;
     final tint = widget.color ?? palette.primary;
+    final motionEnabled = context.lxMotionEnabled;
 
     final indicator = switch (widget.variant) {
       LxLoaderVariant.spinner => SizedBox(
@@ -89,7 +96,7 @@ class _LxLoaderState extends State<LxLoader> with TickerProviderStateMixin {
             mainAxisSize: MainAxisSize.min,
             children: List<Widget>.generate(3, (int i) {
               final phase = (_controller.value * 2 * math.pi) - (i * 0.85);
-              final scale = tokens.enableMotion
+              final scale = motionEnabled
                   ? 0.72 + (math.sin(phase) + 1) * 0.22
                   : 1.0;
               return Transform.scale(
@@ -113,7 +120,7 @@ class _LxLoaderState extends State<LxLoader> with TickerProviderStateMixin {
         animation: _controller,
         builder: (BuildContext _, Widget? _) {
           return Transform.rotate(
-            angle: tokens.enableMotion ? _controller.value * 2 * math.pi : 0,
+            angle: motionEnabled ? _controller.value * 2 * math.pi : 0,
             child: Container(
               width: widget.size,
               height: widget.size,

@@ -134,9 +134,9 @@ class LxAnimatedCounter extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final tokens = LxTokens.of(context);
-    final effectiveDuration = tokens.enableMotion
-        ? (duration ?? const Duration(milliseconds: 650))
-        : Duration.zero;
+    final effectiveDuration = context.lxMotionDuration(
+      duration ?? const Duration(milliseconds: 650),
+    );
 
     return TweenAnimationBuilder<double>(
       tween: Tween<double>(begin: 0, end: value),

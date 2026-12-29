@@ -40,7 +40,7 @@ class _LxFileUploadZoneState extends State<LxFileUploadZone> {
       child: GestureDetector(
         onTap: widget.loading ? null : widget.onTap,
         child: AnimatedContainer(
-          duration: tokens.effectiveMotionDuration,
+          duration: context.lxMotionDuration(tokens.motionDuration),
           padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
           decoration: BoxDecoration(
             gradient: palette.cardGradient,

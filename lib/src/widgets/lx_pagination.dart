@@ -173,7 +173,7 @@ class _PageNumber extends StatelessWidget {
           onTap: onTap,
           borderRadius: BorderRadius.circular(9),
           child: AnimatedContainer(
-            duration: tokens.effectiveMotionDuration,
+            duration: context.lxMotionDuration(tokens.motionDuration),
             width: 34,
             height: 34,
             alignment: Alignment.center,

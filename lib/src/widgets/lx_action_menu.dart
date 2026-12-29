@@ -63,7 +63,7 @@ class LxActionMenu<T> extends StatelessWidget {
         final trigger =
             child ??
             AnimatedContainer(
-              duration: tokens.effectiveMotionDuration,
+              duration: context.lxMotionDuration(tokens.motionDuration),
               width: 34,
               height: 34,
               decoration: BoxDecoration(
@@ -171,7 +171,7 @@ class _MenuRowState<T> extends State<_MenuRow<T>> {
       child: GestureDetector(
         onTap: widget.onTap,
         child: AnimatedContainer(
-          duration: const Duration(milliseconds: 120),
+          duration: context.lxMotionDuration(const Duration(milliseconds: 120)),
           margin: const EdgeInsets.symmetric(vertical: 1),
           padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 9),
           decoration: BoxDecoration(

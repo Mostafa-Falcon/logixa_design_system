@@ -175,7 +175,7 @@ class _LxChatComposerState extends State<LxChatComposer> {
               ),
               const SizedBox(width: 6),
               AnimatedSwitcher(
-                duration: tokens.effectiveMotionDuration,
+                duration: context.lxMotionDuration(tokens.motionDuration),
                 transitionBuilder: (Widget child, Animation<double> anim) =>
                     ScaleTransition(scale: anim, child: child),
                 child: _hasText || widget.onMicTap == null

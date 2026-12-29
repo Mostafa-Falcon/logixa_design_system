@@ -77,7 +77,7 @@ class _LxPinPadState extends State<LxPinPad> {
               children: List<Widget>.generate(widget.pinLength, (int i) {
                 final filled = i < _pin.length;
                 return AnimatedContainer(
-                  duration: tokens.effectiveMotionDuration,
+                  duration: context.lxMotionDuration(tokens.motionDuration),
                   width: 16,
                   height: 16,
                   margin: const EdgeInsets.symmetric(horizontal: 7),

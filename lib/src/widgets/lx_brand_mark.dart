@@ -88,16 +88,19 @@ class _LxBrandMarkState extends State<LxBrandMark>
   @override
   void initState() {
     super.initState();
-    _sweepController = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 2200),
+    _sweepController = AnimationController(vsync: this);
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _sweepController.duration = context.lxMotionDuration(
+      const Duration(milliseconds: 2200),
     );
-    if (widget.animatedSweep) {
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted && LxTokens.of(context).enableMotion) {
-          unawaited(_sweepController.repeat());
-        }
-      });
+    if (widget.animatedSweep && context.lxMotionEnabled) {
+      if (!_sweepController.isAnimating) unawaited(_sweepController.repeat());
+    } else {
+      _sweepController.stop();
     }
   }
 

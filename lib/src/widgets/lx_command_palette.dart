@@ -279,7 +279,9 @@ class _CommandPaletteDialogState extends State<_CommandPaletteDialog> {
                             },
                             borderRadius: BorderRadius.circular(12),
                             child: AnimatedContainer(
-                              duration: const Duration(milliseconds: 120),
+                              duration: context.lxMotionDuration(
+                                const Duration(milliseconds: 120),
+                              ),
                               padding: const EdgeInsets.symmetric(
                                 horizontal: 12,
                                 vertical: 10,

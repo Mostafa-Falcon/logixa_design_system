@@ -66,7 +66,7 @@ class LxNotificationMenu extends StatelessWidget {
               child: LxBadge(
                 count: unreadCount,
                 child: AnimatedContainer(
-                  duration: tokens.effectiveMotionDuration,
+                  duration: context.lxMotionDuration(tokens.motionDuration),
                   width: 38,
                   height: 38,
                   decoration: BoxDecoration(

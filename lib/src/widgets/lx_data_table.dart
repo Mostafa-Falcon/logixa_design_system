@@ -5,10 +5,15 @@ import 'package:logixa_design_system/src/tokens/lx_tokens.dart';
 import 'package:logixa_design_system/src/widgets/lx_card.dart';
 import 'package:logixa_design_system/src/widgets/lx_empty_state.dart';
 import 'package:logixa_design_system/src/widgets/lx_skeleton.dart';
+import 'package:logixa_design_system/src/widgets/lx_virtual_table.dart';
 
 /// Responsive data table wrapped in an [LxCard] with branded header row,
 /// loading skeleton state, optional toolbar/footer slots, and optional
 /// mobile card list fallback via [mobileItemBuilder].
+///
+/// Rows are rendered lazily through a `ListView.builder`, so only the rows
+/// visible in the viewport are built. The pinned header row scrolls
+/// horizontally with the body so columns stay aligned for large datasets.
 class LxDataTable extends StatelessWidget {
   const LxDataTable({
     super.key,
@@ -79,44 +84,42 @@ class LxDataTable extends StatelessWidget {
     } else if (isMobile && mobileItemBuilder != null) {
       body = Padding(
         padding: const EdgeInsets.all(12),
-        child: Column(
-          children: <Widget>[
-            for (var i = 0; i < rows.length; i++) ...<Widget>[
+        child: ListView.separated(
+          shrinkWrap: true,
+          physics: const NeverScrollableScrollPhysics(),
+          itemCount: rows.length,
+          separatorBuilder: (BuildContext context, int index) =>
+              const SizedBox(height: 10),
+          itemBuilder: (BuildContext context, int i) =>
               mobileItemBuilder!(context, i),
-              if (i < rows.length - 1) const SizedBox(height: 10),
-            ],
-          ],
         ),
       );
     } else {
       body = LayoutBuilder(
         builder: (BuildContext context, BoxConstraints constraints) {
-          return SingleChildScrollView(
-            scrollDirection: Axis.horizontal,
-            child: ConstrainedBox(
-              constraints: BoxConstraints(minWidth: constraints.maxWidth),
-              child: DataTable(
-                columns: <DataColumn>[
-                  for (final title in columns) DataColumn(label: Text(title)),
-                ],
-                rows: rows,
-                columnSpacing: columnSpacing,
-                horizontalMargin: horizontalMargin,
-                headingRowHeight: 48,
-                headingRowColor: WidgetStateProperty.all(
-                  palette.effectiveSurfaceSubtle,
-                ),
-                headingTextStyle: tokens.label,
-                dataTextStyle: tokens.body,
-                dataRowMinHeight: 52,
-                dataRowMaxHeight: 62,
-                border: TableBorder(
-                  horizontalInside: BorderSide(
-                    color: palette.border.withValues(alpha: 0.65),
-                  ),
-                ),
-              ),
-            ),
+          // Natural width of the table: enough room for every column plus the
+          // configured spacing and margins. The table scrolls horizontally
+          // when the viewport is narrower.
+          final viewportWidth =
+              constraints.hasBoundedWidth && constraints.maxWidth.isFinite
+              ? constraints.maxWidth
+              : 0.0;
+          final minTableWidth = viewportWidth.clamp(0.0, double.infinity);
+          return LxVirtualTable(
+            columns: <Widget>[
+              for (final title in columns)
+                Text(title, maxLines: 1, overflow: TextOverflow.ellipsis),
+            ],
+            rowCount: rows.length,
+            minTableWidth: minTableWidth,
+            columnSpacing: columnSpacing,
+            horizontalMargin: horizontalMargin,
+            headingHeight: 48,
+            rowHeight: kLxTableRowHeight,
+            rowBuilder: (BuildContext context, int index) {
+              final row = rows[index];
+              return <Widget>[for (final cell in row.cells) cell.child];
+            },
           );
         },
       );

@@ -148,9 +148,9 @@ class _LxDonutChartState extends State<LxDonutChart> {
           height: widget.size,
           child: TweenAnimationBuilder<double>(
             tween: Tween<double>(begin: 0, end: 1),
-            duration: tokens.enableMotion
-                ? const Duration(milliseconds: 700)
-                : Duration.zero,
+            duration: context.lxMotionDuration(
+              const Duration(milliseconds: 700),
+            ),
             curve: tokens.motionCurve,
             builder: (BuildContext _, double progress, Widget? _) {
               return Stack(
@@ -356,9 +356,9 @@ class _LxLineChartState extends State<LxLineChart> {
                       Positioned.fill(
                         child: TweenAnimationBuilder<double>(
                           tween: Tween<double>(begin: 0, end: 1),
-                          duration: tokens.enableMotion
-                              ? const Duration(milliseconds: 650)
-                              : Duration.zero,
+                          duration: context.lxMotionDuration(
+                            const Duration(milliseconds: 650),
+                          ),
                           curve: tokens.motionCurve,
                           builder: (BuildContext _, double t, Widget? _) {
                             return CustomPaint(
@@ -600,7 +600,9 @@ class _LxBarChartState extends State<LxBarChart> {
                     children: <Widget>[
                       AnimatedOpacity(
                         opacity: _hovered == i ? 1 : 0,
-                        duration: const Duration(milliseconds: 140),
+                        duration: context.lxMotionDuration(
+                          const Duration(milliseconds: 140),
+                        ),
                         child: Text(
                           widget.points[i].value.toStringAsFixed(0),
                           style: tokens.caption.copyWith(
@@ -619,9 +621,9 @@ class _LxBarChartState extends State<LxBarChart> {
                               1.0,
                             ),
                           ),
-                          duration: tokens.enableMotion
-                              ? const Duration(milliseconds: 520)
-                              : Duration.zero,
+                          duration: context.lxMotionDuration(
+                            const Duration(milliseconds: 520),
+                          ),
                           curve: tokens.motionCurve,
                           builder: (BuildContext _, double factor, Widget? _) {
                             return CustomPaint(

@@ -45,7 +45,7 @@ class LxBadge extends StatelessWidget {
             child: IgnorePointer(
               child: AnimatedScale(
                 duration: tokens.foundation.motion.resolve(
-                  tokens.effectiveMotionDuration,
+                  context.lxMotionDuration(tokens.motionDuration),
                   enabled: tokens.effectiveMotionEnabled,
                 ),
                 scale: 1,

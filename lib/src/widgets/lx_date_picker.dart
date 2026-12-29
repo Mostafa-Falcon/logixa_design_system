@@ -696,7 +696,7 @@ class _QuickChip extends StatelessWidget {
     final palette = tokens.palette;
 
     return AnimatedContainer(
-      duration: tokens.effectiveMotionDuration,
+      duration: context.lxMotionDuration(tokens.motionDuration),
       decoration: BoxDecoration(
         color: selected
             ? palette.primary.withValues(alpha: 0.12)
@@ -930,7 +930,7 @@ class _DayCell extends StatelessWidget {
         borderRadius: BorderRadius.circular(12),
         onTap: onTap,
         child: AnimatedContainer(
-          duration: tokens.effectiveMotionDuration,
+          duration: context.lxMotionDuration(tokens.motionDuration),
           decoration: BoxDecoration(
             color: selected
                 ? palette.primary

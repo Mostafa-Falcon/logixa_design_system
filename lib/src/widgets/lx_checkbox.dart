@@ -78,7 +78,7 @@ class _LxCheckboxState extends State<LxCheckbox> {
         child: GestureDetector(
           onTap: _handleTap,
           child: AnimatedContainer(
-            duration: tokens.effectiveMotionDuration,
+            duration: context.lxMotionDuration(tokens.motionDuration),
             width: widget.size,
             height: widget.size,
             decoration: BoxDecoration(

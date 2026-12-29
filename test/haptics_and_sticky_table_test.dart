@@ -86,7 +86,8 @@ void main() {
       expect(find.text('الاسم'), findsOneWidget);
       expect(find.text('الوصف'), findsOneWidget);
       expect(find.text('Item 1'), findsOneWidget);
-      expect(find.byType(DataTable), findsNWidgets(2));
+      // Sticky mode renders two virtualized tables (leading + scrollable).
+      expect(find.byType(LxVirtualTable), findsNWidgets(2));
     },
   );
 }

@@ -259,6 +259,75 @@ void main() {
     });
   });
 
+  group('Platform reduced motion stops continuous animations', () {
+    // These widgets used to read only `tokens.enableMotion`, so a platform
+    // `MediaQuery.disableAnimations` request left their tickers running.
+    testWidgets('LxSkeleton settles with platform reduced motion', (
+      WidgetTester tester,
+    ) async {
+      await tester.pumpWidget(
+        host(
+          platformReduceMotion: true,
+          child: const LxSkeleton(width: 120, height: 16),
+        ),
+      );
+      await expectSettled(tester, label: 'LxSkeleton');
+    });
+
+    testWidgets('LxLoader settles with platform reduced motion', (
+      WidgetTester tester,
+    ) async {
+      await tester.pumpWidget(
+        host(
+          platformReduceMotion: true,
+          child: const LxLoader(variant: LxLoaderVariant.pulseDots),
+        ),
+      );
+      await expectSettled(tester, label: 'LxLoader');
+    });
+
+    testWidgets('LxTypingIndicator settles with platform reduced motion', (
+      WidgetTester tester,
+    ) async {
+      await tester.pumpWidget(
+        host(
+          platformReduceMotion: true,
+          child: const LxTypingIndicator(label: 'Typing'),
+        ),
+      );
+      expect(find.text('Typing'), findsOneWidget);
+      await expectSettled(tester, label: 'LxTypingIndicator');
+    });
+
+    testWidgets('LxBrandMark sweep settles with platform reduced motion', (
+      WidgetTester tester,
+    ) async {
+      await tester.pumpWidget(
+        host(
+          platformReduceMotion: true,
+          child: const LxBrandMark(animatedSweep: true),
+        ),
+      );
+      await expectSettled(tester, label: 'LxBrandMark');
+    });
+
+    testWidgets('LxBiometricPrompt scanning settles with platform motion off', (
+      WidgetTester tester,
+    ) async {
+      await tester.pumpWidget(
+        host(
+          platformReduceMotion: true,
+          child: LxBiometricPrompt(
+            status: LxBiometricStatus.scanning,
+            onRetry: () {},
+          ),
+        ),
+      );
+      expect(find.text('Biometric sign-in'), findsOneWidget);
+      await expectSettled(tester, label: 'LxBiometricPrompt');
+    });
+  });
+
   group('Adaptive engine and page transitions honour reduced motion', () {
     testWidgets('minimal performance mode disables motion for children', (
       WidgetTester tester,

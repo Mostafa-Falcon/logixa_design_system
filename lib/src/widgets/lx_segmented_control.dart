@@ -74,7 +74,7 @@ class LxSegmentedControl<T> extends StatelessWidget {
         child: GestureDetector(
           onTap: () => onChanged(option.value),
           child: AnimatedContainer(
-            duration: tokens.effectiveMotionDuration,
+            duration: context.lxMotionDuration(tokens.motionDuration),
             curve: tokens.motionCurve,
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
             decoration: BoxDecoration(

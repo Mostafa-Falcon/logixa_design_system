@@ -157,7 +157,7 @@ class LxLoadingOverlay extends StatelessWidget {
             child: AbsorbPointer(
               child: AnimatedOpacity(
                 opacity: 1,
-                duration: tokens.effectiveMotionDuration,
+                duration: context.lxMotionDuration(tokens.motionDuration),
                 child: ColoredBox(
                   color: palette.background.withValues(alpha: 0.65),
                   child: Center(
@@ -251,7 +251,7 @@ class _LxCopyBadgeState extends State<LxCopyBadge> {
         onTap: _copy,
         borderRadius: BorderRadius.circular(999),
         child: AnimatedContainer(
-          duration: tokens.effectiveMotionDuration,
+          duration: context.lxMotionDuration(tokens.motionDuration),
           padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 5),
           decoration: BoxDecoration(
             color: _copied

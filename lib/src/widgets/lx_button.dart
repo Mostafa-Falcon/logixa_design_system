@@ -129,10 +129,10 @@ class _LxButtonState extends State<LxButton> {
           onTapUp: enabled ? (_) => setState(() => _pressed = false) : null,
           onTapCancel: enabled ? () => setState(() => _pressed = false) : null,
           child: AnimatedOpacity(
-            duration: tokens.effectiveMotionDuration,
+            duration: context.lxMotionDuration(tokens.motionDuration),
             opacity: enabled || widget.loading ? 1.0 : 0.55,
             child: AnimatedContainer(
-              duration: tokens.effectiveMotionDuration,
+              duration: context.lxMotionDuration(tokens.motionDuration),
               curve: tokens.motionCurve,
               height: effectiveHeight,
               width: widget.expanded ? double.infinity : null,
@@ -283,7 +283,7 @@ class _LxIconButtonState extends State<LxIconButton> {
           onTapUp: enabled ? (_) => setState(() => _pressed = false) : null,
           onTapCancel: enabled ? () => setState(() => _pressed = false) : null,
           child: AnimatedContainer(
-            duration: tokens.effectiveMotionDuration,
+            duration: context.lxMotionDuration(tokens.motionDuration),
             width: widget.size,
             height: widget.size,
             transformAlignment: Alignment.center,

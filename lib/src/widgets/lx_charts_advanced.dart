@@ -116,9 +116,9 @@ class _LxAreaChartState extends State<LxAreaChart> {
                       Positioned.fill(
                         child: TweenAnimationBuilder<double>(
                           tween: Tween<double>(begin: 0, end: 1),
-                          duration: tokens.enableMotion
-                              ? tokens.motionDuration * 3
-                              : Duration.zero,
+                          duration: context.lxMotionDuration(
+                            tokens.motionDuration * 3,
+                          ),
                           curve: tokens.motionCurve,
                           builder: (BuildContext _, double t, Widget? _) {
                             return CustomPaint(
@@ -975,9 +975,7 @@ class LxGaugeChart extends StatelessWidget {
           Positioned.fill(
             child: TweenAnimationBuilder<double>(
               tween: Tween<double>(begin: 0, end: fraction),
-              duration: tokens.enableMotion
-                  ? tokens.motionDuration * 3
-                  : Duration.zero,
+              duration: context.lxMotionDuration(tokens.motionDuration * 3),
               curve: tokens.motionCurve,
               builder: (BuildContext _, double t, Widget? _) {
                 return CustomPaint(

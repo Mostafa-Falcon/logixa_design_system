@@ -73,7 +73,7 @@ class _LxOnboardingCarouselState extends State<LxOnboardingCarousel> {
     setState(() => _index = index);
     _controller.animateToPage(
       index,
-      duration: const Duration(milliseconds: 320),
+      duration: context.lxMotionDuration(const Duration(milliseconds: 320)),
       curve: Curves.easeOutCubic,
     );
     widget.onPageChanged?.call(index);
@@ -124,7 +124,7 @@ class _LxOnboardingCarouselState extends State<LxOnboardingCarousel> {
           children: <Widget>[
             for (var i = 0; i < widget.pages.length; i++)
               AnimatedContainer(
-                duration: tokens.effectiveMotionDuration,
+                duration: context.lxMotionDuration(tokens.motionDuration),
                 curve: Curves.easeOut,
                 width: i == _index ? 22 : 8,
                 height: 8,
@@ -180,7 +180,7 @@ class _OnboardingPageView extends StatelessWidget {
     return TweenAnimationBuilder<double>(
       key: ValueKey<String>(page.title),
       tween: Tween<double>(begin: 0, end: 1),
-      duration: tokens.effectiveMotionDuration,
+      duration: context.lxMotionDuration(tokens.motionDuration),
       curve: Curves.easeOut,
       builder: (BuildContext context, double t, Widget? child) {
         return Opacity(

@@ -109,7 +109,7 @@ class LxCheckoutStepper extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               children: <Widget>[
                 AnimatedContainer(
-                  duration: tokens.effectiveMotionDuration,
+                  duration: context.lxMotionDuration(tokens.motionDuration),
                   width: 32,
                   height: 32,
                   alignment: Alignment.center,

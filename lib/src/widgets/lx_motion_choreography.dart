@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'package:logixa_design_system/src/tokens/lx_tokens.dart';
 import 'package:logixa_design_system/src/widgets/lx_motion_engine.dart';
 import 'package:logixa_design_system/src/widgets/lx_visual_effects.dart';
 
@@ -174,6 +175,8 @@ class _LxScrollRevealState extends State<LxScrollReveal>
     if (!LxMotionEngine.isEnabled(context)) {
       _revealed = true;
       _controller.value = 1;
+    } else {
+      _controller.duration = widget.duration;
     }
   }
 
@@ -181,7 +184,7 @@ class _LxScrollRevealState extends State<LxScrollReveal>
   void didUpdateWidget(covariant LxScrollReveal oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.duration != widget.duration) {
-      _controller.duration = widget.duration;
+      _controller.duration = context.lxMotionDuration(widget.duration);
     }
     if (oldWidget.once != widget.once) _checkVisibility();
   }
