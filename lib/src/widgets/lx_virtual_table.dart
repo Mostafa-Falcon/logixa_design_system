@@ -357,7 +357,6 @@ Widget? _clampCellWidget(Widget? widget) {
       semanticsIdentifier: widget.semanticsIdentifier,
       textWidthBasis: widget.textWidthBasis,
       textHeightBehavior: widget.textHeightBehavior,
-      hyphens: widget.hyphens,
       selectionColor: widget.selectionColor,
     );
   }
@@ -384,7 +383,6 @@ class _ClampedRichText extends RichText {
         strutStyle: source.strutStyle,
         textWidthBasis: source.textWidthBasis,
         textHeightBehavior: source.textHeightBehavior,
-        hyphens: source.hyphens,
         selectionColor: source.selectionColor,
       );
 
