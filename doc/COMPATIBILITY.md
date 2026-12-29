@@ -1,7 +1,7 @@
 # Compatibility & Versioning Policy
 
-`logixa_design_system` follows Semantic Versioning. The `0.17.0-dev.14` Flutter archive is a
-development snapshot and must pass the release gates before publication.
+`logixa_design_system` follows Semantic Versioning. The current `1.3.3` release
+is a stable archive; every release must pass the gates below before publication.
 
 ## SDK compatibility
 
