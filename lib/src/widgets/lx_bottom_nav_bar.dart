@@ -57,13 +57,10 @@ class LxBottomNavBar extends StatelessWidget {
             Expanded(
               child: _BottomNavItem(
                 entry: entry,
-                active:
-                    activeRoute == entry.route ||
-                    activeRoute.startsWith('${entry.route}/'),
+                active: lxRouteMatches(entry.route, activeRoute),
                 tokens: tokens,
                 showLabel:
-                    activeRoute == entry.route ||
-                    activeRoute.startsWith('${entry.route}/') ||
+                    lxRouteMatches(entry.route, activeRoute) ||
                     showInactiveLabels,
                 onTap: () => onNavigate(entry.route),
               ),

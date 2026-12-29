@@ -269,6 +269,7 @@ class LxSwitch
 class LxSwitchTile
 class LxTabItem
 class LxTableColumn
+class LxTableQuery
 class LxTabs
 class LxTagInput
 class LxText
@@ -343,6 +344,7 @@ enum LxStaggerAxis
 enum LxStatusTone
 enum LxStepState
 enum LxSurfaceStyle
+enum LxTableDataMode
 enum LxTextTone
 enum LxTextVariant
 enum LxTimelineTone
@@ -670,6 +672,7 @@ fn LxSwitch
 fn LxSwitchTile
 fn LxTabItem
 fn LxTableColumn
+fn LxTableQuery
 fn LxTabs
 fn LxTagInput
 fn LxText
@@ -715,6 +718,7 @@ fn Paint
 fn Positioned
 fn PositionedDirectional
 fn RangeSlider
+fn RegExp
 fn ReorderableDragStartListener
 fn RepaintBoundary
 fn Row
@@ -823,6 +827,7 @@ fn isCompact
 fn isDesktop
 fn isEmpty
 fn isEnabled
+fn isFieldValidating
 fn isMobile
 fn isNotEmpty
 fn isTablet
@@ -849,14 +854,17 @@ fn loading
 fn lookup
 fn lxColorFromHex
 fn lxColorToHex
+fn lxDeepEquals
 fn lxDistanceMeters
 fn lxFormatBytes
 fn lxMotionDuration
+fn lxRouteMatches
 fn lxTableBodyHeight
 fn lxTableResolveViewportHeight
 fn lxTrace
 fn lxTraceAsync
 fn markNeedsBuild
+fn matchLxRouteEntry
 fn materialsFor
 fn maybeOf
 fn meetsAA
@@ -866,6 +874,7 @@ fn migrateJson
 fn neumorphic
 fn nextDouble
 fn none
+fn normalizeLxRoute
 fn notEquals
 fn notifyListeners
 fn notoSansArabic
@@ -904,6 +913,7 @@ fn resolvePerformanceMode
 fn resolveReferences
 fn resolveTextStyle
 fn resolveValue
+fn retry
 fn return
 fn roboto
 fn sameResolvedState
@@ -927,6 +937,7 @@ fn setFontPreset
 fn setHaptics
 fn setHighContrast
 fn setHighlight
+fn setInitialValues
 fn setMenuState
 fn setMotion
 fn setPalettes
@@ -986,8 +997,10 @@ fn updateChild
 fn updateRenderObject
 fn updateShouldNotify
 fn validate
+fn validateAsync
 fn validateField
 fn value
+fn visit
 fn walk
 fn warning
 fn while

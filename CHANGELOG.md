@@ -1,5 +1,73 @@
 # Changelog
 
+## 1.4.0 — Quality stabilization
+
+Additive release on the 1.3 line: no new components, no breaking API changes.
+It closes the P0/P1 gaps listed in the 1.3.8 review (theme persistence races,
+form contracts, overlay/focus policy, keyboard matrix, reduced-motion
+toggling, shell route matching, enterprise table server contracts).
+
+- **Theme persistence is race-free and validated.**
+  `LxThemeController.loadFromStorage()` and `loadProfile()` now capture a
+  load generation, await all storage reads, and discard stale results (and
+  never notify after `dispose()`). Any state mutation or `_persist()` bumps
+  the generation so an older in-flight read can never overwrite newer state.
+  `importThemeJson()` rejects unknown profile keys, validates `fontFamily`
+  against a strict pattern, and falls back to the pre-high-contrast palette
+  when the high-contrast palette is missing. `dispose()` is now safe and
+  idempotent.
+- **Form validation contracts.** `LxFormValidators` gains `integer`,
+  `decimal`, `positive`, `negative`, `range` and `currency`, and fixes
+  `email` (trim, 254-char cap, no consecutive dots, alphabetic TLD) and
+  `numeric` (rejects `NaN`/infinity). `LxFormController` now deep-compares
+  values for `isDirty`, tracks per-field async validators with monotonic
+  tokens (stale results are dropped, errors surface as a friendly message),
+  exposes `isValidating` / `isFieldValidating()` / `validateAsync()`, keeps
+  the current value on re-registration, and cancels in-flight validation on
+  `reset()`. New `lxDeepEquals` helper.
+- **Overlay, focus and keyboard policy.** `LxOverlayEntryController` owns the
+  focus-restoration policy: it records the previously focused node, only
+  restores focus when focus is still inside the overlay (or nowhere), and
+  never steals focus from a control the user moved to. `LxPopover`
+  re-anchors on orientation changes without re-firing `onOpenChanged`, and
+  `LxDropdown` gains `disabledItems` with a full keyboard matrix (arrow,
+  Home/End, Enter/Space skip disabled options; Escape restores trigger
+  focus). `LxTabs` (roving focus, RTL-mirrored arrows, Home/End) and
+  `LxRadioGroup` (arrows, Home/End, Space/Enter, wrap-around) are now fully
+  keyboard operable.
+- **Reduced motion toggles live.** `LxEntrance` reacts to
+  `MediaQuery.disableAnimations` changes while a delay or animation is
+  pending: it cancels the delay and snaps to the end state when reduced
+  motion turns on, and re-schedules the entrance when it turns off.
+- **Shell route matching.** `LxShell` normalizes the active location and
+  resolves the page title through `matchLxRouteEntry` (deepest match wins).
+  `LxSidebar`, `LxBottomNavBar` and the navigation helpers share
+  `normalizeLxRoute` / `lxRouteMatches`, so `/orders/42` highlights
+  `/orders` without prefix collisions, and nested entries resolve
+  recursively. `LxShell` also syncs `initialSidebarCollapsed` /
+  `initialSidebarPinned` when they change.
+- **Enterprise table server contracts.** `LxEnterpriseTable<T>` gains
+  `dataMode: LxTableDataMode.server`, `totalCount`, `onQueryChanged`
+  (`LxTableQuery`: search, sort key/direction, page, page size),
+  `onPageChanged`, `onPageSizeChanged`, `onSortChanged`, `onSearchChanged`,
+  `initialSortKey` / `initialSortAscending`, `error` + `onRetry`,
+  `hasMore` + `onLoadMore` + `loadingMore` (incremental loading footer),
+  `emptyTitleForSearch`, and controlled `selectedItems` /
+  `onSelectionChanged` / `selectionKey` (selection survives paging and
+  refresh with fresh row instances) and `controlledVisibleColumns` /
+  `onVisibleColumnsChanged`. Client mode stays the default and is
+  unchanged.
+- **Tests.** 49 new tests across `test/theme_persistence_race_test.dart`
+  (11), `test/form_validation_contract_test.dart` (13),
+  `test/interaction_keyboard_matrix_test.dart` (8),
+  `test/overlay_focus_resize_test.dart` (3),
+  `test/motion_reduced_toggle_test.dart` (7) and
+  `test/enterprise_table_contract_test.dart` (7).
+- **Quality gates.** `dart format --set-exit-if-changed` clean,
+  `flutter analyze --fatal-infos` clean, full package suite green (427
+  tests), public API snapshot regenerated (additive only), static release
+  audit 39/39.
+
 ## 1.3.8
 
 - **Release tooling: public API snapshot is self-consistent again.** The

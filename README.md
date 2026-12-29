@@ -10,18 +10,18 @@
 
 A unified, **brand-aware, responsive Flutter design system with optional depth and visual effects** for desktop, tablet, and mobile applications — ERP suites, POS terminals, chat & support apps, delivery & maps apps, e-commerce stores, and analytics dashboards.
 
-Current snapshot: **`1.3.8`**.
+Current snapshot: **`1.4.0`**.
 
 ---
 
 ## Highlights
 
 - **Tokens & runtime theming** — `LxTokens` + `LxPalette` (`standard`, `dark`, `highContrastLight`, `highContrastDark`), `LxThemeController` + `LxThemeScope` for live theme, depth, density, high-contrast, motion and RTL/LTR switching.
-- **Forms & validation** — `LxFormScope` + `LxFormController` with dirty tracking, field errors and `LxFormValidators` (`required`, `email`, `minLength`, `maxLength`, `numeric`, `phone`, `compose`).
+- **Forms & validation** — `LxFormScope` + `LxFormController` with deep dirty tracking, field errors, async validation with stale-result cancellation, and `LxFormValidators` (`required`, `email`, `minLength`, `maxLength`, `numeric`, `integer`, `decimal`, `positive`, `negative`, `range`, `currency`, `phone`, `compose`).
 - **Typography & fonts** — `LxText` (`display`…`onDark`, `LxText.rich`, `selectable`, `tabularFigures`, `gradient`), `LxFonts` and `LxFontPreset`. Google Fonts runtime fetching is optional; offline apps should bundle fonts and disable runtime fetching.
-- **Adaptive shells & navigation** — `LxShell`, `LxWindowBar`, `LxSidebar` (rail, pin/unpin, hover-peek, accordion cards), `LxNavbar`, `LxBottomNavBar`, `LxBreadcrumbs`, `LxTabs`, `showLxCommandPalette`, `LxNotificationMenu`.
-- **Motion & visual effects** — `LxPageRoute`, `LxStaggeredSequence`, `LxScrollReveal`, `LxShimmer`, `LxMorph`, `LxConfetti`, `LxDepthTheme`, `LxAmbientScene`, `LxMaterialSurface`, `LxParallax`, `LxTiltSurface`, `LxGlassSurface`, `LxGlow`. Every animation honors reduced motion.
-- **Data & ERP** — `LxEnterpriseTable<T>`, `LxDataTable`, `LxStatCard`, `LxFilterBar`, `LxAdvancedFilterBuilder`, `LxFilterFacet`, `LxKanbanBoard`, `LxTreeView<T>`, `LxWorkflowBuilder`, `LxTimelineEditor`, and ten chart families.
+- **Adaptive shells & navigation** — `LxShell`, `LxWindowBar`, `LxSidebar` (rail, pin/unpin, hover-peek, accordion cards), `LxNavbar`, `LxBottomNavBar`, `LxBreadcrumbs`, `LxTabs`, `showLxCommandPalette`, `LxNotificationMenu`; route matching helpers (`normalizeLxRoute`, `lxRouteMatches`, `matchLxRouteEntry`) keep nested paths and RTL keyboards consistent.
+- **Motion & visual effects** — `LxPageRoute`, `LxStaggeredSequence`, `LxScrollReveal`, `LxShimmer`, `LxMorph`, `LxConfetti`, `LxDepthTheme`, `LxAmbientScene`, `LxMaterialSurface`, `LxParallax`, `LxTiltSurface`, `LxGlassSurface`, `LxGlow`. Every animation honors reduced motion, including live toggles.
+- **Data & ERP** — `LxEnterpriseTable<T>` (client or `LxTableDataMode.server` contracts: `LxTableQuery`, server pagination, error/retry, load-more, cross-page selection, controlled column visibility), `LxDataTable`, `LxStatCard`, `LxFilterBar`, `LxAdvancedFilterBuilder`, `LxFilterFacet`, `LxKanbanBoard`, `LxTreeView<T>`, `LxWorkflowBuilder`, `LxTimelineEditor`, and ten chart families.
 - **Composable page templates** — `LxDashboardPage`, `LxAuthPage` and `LxEnterpriseTablePage<T>`, each assembled from reusable parts (`LxDashboardParts.kpiRow`, `LxAuthPage.emailField`, `LxAuthPage.passwordField`) so they can be dismantled and recomposed.
 - **Domain modules** — media (`LxAudioWaveform`, `LxVideoSurface`), `LxMarkdown` / `LxMarkdownEditor`, `LxColorPicker`, `LxFileManager`, `LxLocationPicker`, `LxCalendar`, `LxScheduler`, auth & security (`LxSocialLoginButtons`, `LxTwoFactorPanel`, `LxPasskeyPrompt`, `LxSessionManager`).
 - **Framework agnostic** — no GetX, BLoC, GoRouter, networking or state-management dependency; integrates through callbacks and `ThemeData.extensions`.
@@ -31,7 +31,7 @@ Current snapshot: **`1.3.8`**.
 
 ```yaml
 dependencies:
-  logixa_design_system: ^1.3.8
+  logixa_design_system: ^1.4.0
 ```
 
 Requires Dart `^3.13.0` and Flutter `>=3.47.0`.
@@ -349,7 +349,7 @@ python scripts/generate_component_api.py  # regenerate catalog/API docs from sou
 
 The package is verified locally: analyzer clean, package tests and example tests green, JavaScript core and React adapter suites green, static release audit green, `dart pub publish --dry-run` with 0 warnings, and a Flutter Web release build succeeding. Twelve golden image baselines cover the RTL/LTR × light/dark matrix for the foundational widget families and are asserted in `test/golden_baseline_test.dart`.
 
-See [Release status](doc/RELEASE_STATUS_1.3.8.md) for the exact per-release test counts and archive size.
+See [Release status](doc/RELEASE_STATUS_1.4.0.md) for the exact per-release test counts and archive size.
 
 Golden baselines are pinned to the font faces bundled under `test/fonts`, so they render identically on every machine. Regenerate them deliberately after an intentional visual change:
 
@@ -363,7 +363,7 @@ Hosted CI (Flutter 3.47/3.50 matrix), the Flutter Web release build and the Next
 
 - [Component catalog](doc/COMPONENT_CATALOG.md) and [generated API reference](doc/COMPONENT_API_REFERENCE.md)
 - [Universal Tokens](doc/UNIVERSAL_TOKENS.md)
-- [Release status](doc/RELEASE_STATUS_1.3.8.md) and [publishing checklist](doc/PUBLISHING.md)
+- [Release status](doc/RELEASE_STATUS_1.4.0.md) and [publishing checklist](doc/PUBLISHING.md)
 - [Compatibility policy](doc/COMPATIBILITY.md)
 - [Accessibility guidance](doc/ACCESSIBILITY.md)
 - [Design-system gap audit](doc/DESIGN_SYSTEM_GAPS.md) and [roadmap](doc/ROADMAP.md)

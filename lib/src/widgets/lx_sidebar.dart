@@ -106,13 +106,12 @@ class _LxSidebarState extends State<LxSidebar> {
   }
 
   bool _isRouteActive(LxNavEntry entry) {
-    if (widget.activeRoute == entry.route) return true;
-    final hasExactSiblingMatch = widget.entries.any(
-      (e) => e.route == widget.activeRoute,
-    );
-    if (hasExactSiblingMatch) return false;
-    if (widget.activeRoute.startsWith('${entry.route}/')) return true;
-    return entry.children.any(_isRouteActive);
+    // Shared route matcher: ignores query strings/trailing slashes, matches
+    // nested segments (/orders/123 under /orders) but not sibling prefixes
+    // (/products-old is not under /products), and treats a root entry as a
+    // parent of every route.
+    return lxRouteMatches(entry.route, widget.activeRoute) ||
+        entry.children.any(_isRouteActive);
   }
 
   void _toggleAllAccordions() {

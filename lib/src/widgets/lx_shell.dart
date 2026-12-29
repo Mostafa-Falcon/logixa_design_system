@@ -120,6 +120,20 @@ class _LxShellState extends State<LxShell> {
     _sidebarPinned = widget.initialSidebarPinned;
   }
 
+  @override
+  void didUpdateWidget(covariant LxShell oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    // The shell keeps its own sidebar state after creation, but an explicit
+    // change to the initial* props from the parent (e.g. restoring a saved
+    // workspace layout) is applied so the prop is not silently ignored.
+    if (oldWidget.initialSidebarCollapsed != widget.initialSidebarCollapsed) {
+      _sidebarCollapsed = widget.initialSidebarCollapsed;
+    }
+    if (oldWidget.initialSidebarPinned != widget.initialSidebarPinned) {
+      _sidebarPinned = widget.initialSidebarPinned;
+    }
+  }
+
   List<LxNavEntry> _flattenEntries(List<LxNavEntry> source) {
     final result = <LxNavEntry>[];
     for (final entry in source) {
@@ -139,17 +153,13 @@ class _LxShellState extends State<LxShell> {
     final isMobile = device == LxDeviceType.mobile;
     final isCompact =
         device == LxDeviceType.mobile || device == LxDeviceType.tablet;
-    final activeRoute = widget.location.split('?').first;
+    final activeRoute = normalizeLxRoute(widget.location);
 
     final flatEntries = _flattenEntries(widget.entries);
-    var activeTitle = widget.brandTitle;
-    for (final entry in flatEntries) {
-      if (entry.route == activeRoute ||
-          activeRoute.startsWith('${entry.route}/')) {
-        activeTitle = entry.label;
-        break;
-      }
-    }
+    // Prefer the deepest matching route so nested entries (/orders/123)
+    // win over their parent (/orders), and use the entry label.
+    final matchedEntry = matchLxRouteEntry(flatEntries, activeRoute);
+    final activeTitle = matchedEntry?.label ?? widget.brandTitle;
 
     final breadcrumbs = <LxBreadcrumbItem>[
       LxBreadcrumbItem(

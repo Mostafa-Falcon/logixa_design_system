@@ -28,6 +28,7 @@ class LxDropdown<T> extends StatefulWidget {
     this.enabled = true,
     this.requiredField = false,
     this.menuMaxHeight = 300,
+    this.disabledItems,
   });
 
   final String? label;
@@ -48,12 +49,27 @@ class LxDropdown<T> extends StatefulWidget {
   final bool requiredField;
   final double menuMaxHeight;
 
+  /// Items that stay visible in the menu but cannot be selected or activated
+  /// from the keyboard. Disabled options are skipped by Arrow/Home/End.
+  final bool Function(T item)? disabledItems;
+
   @override
   State<LxDropdown<T>> createState() => _LxDropdownState<T>();
 }
 
 class _LxDropdownState<T> extends State<LxDropdown<T>> {
   final LxPopoverController _popover = LxPopoverController();
+
+  /// Owned by the state so keyboard activation and focus restoration after
+  /// closing the overlay always target the same trigger node.
+  final FocusNode _triggerFocus = FocusNode(debugLabel: 'LxDropdown trigger');
+
+  @override
+  void dispose() {
+    _triggerFocus.dispose();
+    super.dispose();
+  }
+
   String _query = '';
   String? _errorText;
 
@@ -187,6 +203,7 @@ class _LxDropdownState<T> extends State<LxDropdown<T>> {
               triggerBuilder:
                   (BuildContext _, bool isOpen, VoidCallback toggle) {
                     return Focus(
+                      focusNode: _triggerFocus,
                       canRequestFocus: isInteractive,
                       onKeyEvent: (_, event) {
                         if (!isInteractive || event is! KeyDownEvent) {
@@ -335,15 +352,21 @@ class _LxDropdownState<T> extends State<LxDropdown<T>> {
                                     _labelOf(item).toLowerCase().contains(q),
                               )
                               .toList();
+                    final isEnabled = widget.disabledItems ?? (_) => false;
+                    final enabledIndexes = <int>[
+                      for (var i = 0; i < filtered.length; i++)
+                        if (!isEnabled(filtered[i])) i,
+                    ];
                     final selectedIndex = filtered.indexWhere(
                       (T item) => hasValue && item == currentValue,
                     );
                     final initialActive = selectedIndex >= 0
                         ? selectedIndex
-                        : 0;
+                        : (enabledIndexes.isEmpty ? -1 : enabledIndexes.first);
 
                     return _DropdownMenuKeyboardHandler(
                       itemCount: filtered.length,
+                      enabledIndexes: enabledIndexes,
                       initialActiveIndex: initialActive,
                       // A searchable menu keeps focus in its text field so the
                       // user can type; the menu only owns the keyboard when
@@ -352,6 +375,7 @@ class _LxDropdownState<T> extends State<LxDropdown<T>> {
                       onActivate: (int index) {
                         if (index < 0 || index >= filtered.length) return;
                         final item = filtered[index];
+                        if (isEnabled(item)) return;
                         _select(field, item);
                         widget.onChanged?.call(item);
                         close();
@@ -431,21 +455,28 @@ class _LxDropdownState<T> extends State<LxDropdown<T>> {
                                       item,
                                     );
 
+                                    final disabled = isEnabled(item);
                                     return Semantics(
                                       button: true,
                                       selected: selected,
+                                      enabled: !disabled,
                                       label: _labelOf(item),
                                       child: _DropdownOptionTile(
                                         label: _labelOf(item),
                                         subtitle: subtitle,
                                         icon: itemIcon,
                                         selected: selected,
-                                        active: index == activeIndex,
-                                        onTap: () {
-                                          _select(field, item);
-                                          widget.onChanged?.call(item);
-                                          close();
-                                        },
+                                        active:
+                                            activeIndex >= 0 &&
+                                            index == activeIndex,
+                                        disabled: disabled,
+                                        onTap: disabled
+                                            ? null
+                                            : () {
+                                                _select(field, item);
+                                                widget.onChanged?.call(item);
+                                                close();
+                                              },
                                       ),
                                     );
                                   },
@@ -491,10 +522,16 @@ class _DropdownMenuKeyboardHandler extends StatefulWidget {
     required this.builder,
     this.initialActiveIndex = 0,
     this.autofocus = true,
+    this.enabledIndexes,
   });
 
   final int itemCount;
   final int initialActiveIndex;
+
+  /// Indexes that can be activated. When null every index is enabled.
+  /// Disabled indexes are skipped by Arrow/Home/End navigation and can never
+  /// be activated, and an empty list disables keyboard selection entirely.
+  final List<int>? enabledIndexes;
   final ValueChanged<int> onActivate;
   final VoidCallback onDismiss;
   final Widget Function(BuildContext context, int activeIndex) builder;
@@ -515,12 +552,34 @@ class _DropdownMenuKeyboardHandlerState
   final FocusNode _focusNode = FocusNode(debugLabel: 'LxDropdown menu');
   late int _activeIndex;
 
+  bool _isEnabled(int index) {
+    final enabled = widget.enabledIndexes;
+    return enabled == null || enabled.contains(index);
+  }
+
+  int get _firstEnabled {
+    final enabled = widget.enabledIndexes;
+    if (enabled == null) return widget.itemCount == 0 ? -1 : 0;
+    return enabled.isEmpty ? -1 : enabled.first;
+  }
+
+  int get _lastEnabled {
+    final enabled = widget.enabledIndexes;
+    if (enabled == null) {
+      return widget.itemCount == 0 ? -1 : widget.itemCount - 1;
+    }
+    return enabled.isEmpty ? -1 : enabled.last;
+  }
+
   @override
   void initState() {
     super.initState();
-    _activeIndex = widget.itemCount == 0
-        ? 0
-        : widget.initialActiveIndex.clamp(0, widget.itemCount - 1);
+    if (widget.itemCount == 0) {
+      _activeIndex = -1;
+    } else {
+      final initial = widget.initialActiveIndex.clamp(0, widget.itemCount - 1);
+      _activeIndex = _isEnabled(initial) ? initial : _firstEnabled;
+    }
     if (widget.autofocus) {
       // The overlay entry is mounted during this frame; request focus right
       // after it so the menu, not the page, receives the next key event.
@@ -533,8 +592,8 @@ class _DropdownMenuKeyboardHandlerState
   @override
   void didUpdateWidget(covariant _DropdownMenuKeyboardHandler oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (_activeIndex >= widget.itemCount) {
-      _activeIndex = widget.itemCount == 0 ? 0 : widget.itemCount - 1;
+    if (_activeIndex >= widget.itemCount || !_isEnabled(_activeIndex)) {
+      _activeIndex = _firstEnabled;
     }
   }
 
@@ -557,31 +616,47 @@ class _DropdownMenuKeyboardHandlerState
       return KeyEventResult.ignored;
     }
     if (key == LogicalKeyboardKey.arrowDown) {
-      setState(() => _activeIndex = (_activeIndex + 1) % widget.itemCount);
+      setState(() => _activeIndex = _nextEnabled(1));
       return KeyEventResult.handled;
     }
     if (key == LogicalKeyboardKey.arrowUp) {
-      setState(
-        () => _activeIndex =
-            (_activeIndex - 1 + widget.itemCount) % widget.itemCount,
-      );
+      setState(() => _activeIndex = _nextEnabled(-1));
       return KeyEventResult.handled;
     }
     if (key == LogicalKeyboardKey.home) {
-      setState(() => _activeIndex = 0);
+      final first = _firstEnabled;
+      if (first >= 0) setState(() => _activeIndex = first);
       return KeyEventResult.handled;
     }
     if (key == LogicalKeyboardKey.end) {
-      setState(() => _activeIndex = widget.itemCount - 1);
+      final last = _lastEnabled;
+      if (last >= 0) setState(() => _activeIndex = last);
       return KeyEventResult.handled;
     }
     if (key == LogicalKeyboardKey.enter ||
         key == LogicalKeyboardKey.numpadEnter ||
         key == LogicalKeyboardKey.space) {
-      widget.onActivate(_activeIndex);
+      // Never activate a disabled option or an empty filtered list.
+      if (_activeIndex >= 0 &&
+          _activeIndex < widget.itemCount &&
+          _isEnabled(_activeIndex)) {
+        widget.onActivate(_activeIndex);
+      }
       return KeyEventResult.handled;
     }
     return KeyEventResult.ignored;
+  }
+
+  /// Moves [step] positions through the option list, wrapping around and
+  /// skipping disabled entries. Stays put when nothing else is enabled.
+  int _nextEnabled(int step) {
+    if (_activeIndex < 0) return _firstEnabled;
+    var candidate = _activeIndex;
+    for (var i = 0; i < widget.itemCount; i++) {
+      candidate = (candidate + step + widget.itemCount) % widget.itemCount;
+      if (_isEnabled(candidate)) return candidate;
+    }
+    return _activeIndex;
   }
 
   @override
@@ -608,6 +683,7 @@ class _DropdownOptionTile extends StatefulWidget {
     this.subtitle,
     this.icon,
     this.active = false,
+    this.disabled = false,
   });
 
   final String label;
@@ -617,7 +693,10 @@ class _DropdownOptionTile extends StatefulWidget {
 
   /// Whether the keyboard highlight currently sits on this option.
   final bool active;
-  final VoidCallback onTap;
+
+  /// Disabled options are dimmed and ignore pointer input.
+  final bool disabled;
+  final VoidCallback? onTap;
 
   @override
   State<_DropdownOptionTile> createState() => _DropdownOptionTileState();
@@ -632,77 +711,82 @@ class _DropdownOptionTileState extends State<_DropdownOptionTile> {
     final palette = tokens.palette;
 
     return MouseRegion(
-      cursor: SystemMouseCursors.click,
+      cursor: widget.disabled
+          ? SystemMouseCursors.basic
+          : SystemMouseCursors.click,
       onEnter: (_) => setState(() => _hovered = true),
       onExit: (_) => setState(() => _hovered = false),
-      child: GestureDetector(
-        onTap: widget.onTap,
-        child: AnimatedContainer(
-          duration: tokens.foundation.motion.resolve(
-            tokens.foundation.motion.fast,
-            enabled: tokens.effectiveMotionEnabled,
-          ),
-          margin: const EdgeInsets.symmetric(vertical: 1.5),
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
-          decoration: BoxDecoration(
-            color: widget.selected
-                ? tokens.semanticColors.selection
-                : _hovered || widget.active
-                ? tokens.semanticColors.hover
-                : Colors.transparent,
-            borderRadius: BorderRadius.circular(10),
-            border: widget.selected || widget.active
-                ? Border.all(
-                    color: tokens.semanticColors.focus,
-                    width: tokens.highContrast ? 1.5 : 1,
-                  )
-                : null,
-          ),
-          child: Row(
-            children: <Widget>[
-              if (widget.icon != null) ...<Widget>[
-                Icon(
-                  widget.icon,
-                  size: 17,
-                  color: widget.selected
-                      ? palette.primary
-                      : palette.textSecondary,
-                ),
-                const SizedBox(width: 9),
-              ],
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: <Widget>[
-                    Text(
-                      widget.label,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: tokens.label.copyWith(
-                        fontSize: 13.5,
-                        color: widget.selected
-                            ? palette.primary
-                            : palette.textPrimary,
-                        fontWeight: widget.selected
-                            ? FontWeight.w700
-                            : FontWeight.w500,
-                      ),
-                    ),
-                    if (widget.subtitle != null)
+      child: Opacity(
+        opacity: widget.disabled ? 0.45 : 1,
+        child: GestureDetector(
+          onTap: widget.onTap,
+          child: AnimatedContainer(
+            duration: tokens.foundation.motion.resolve(
+              tokens.foundation.motion.fast,
+              enabled: tokens.effectiveMotionEnabled,
+            ),
+            margin: const EdgeInsets.symmetric(vertical: 1.5),
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
+            decoration: BoxDecoration(
+              color: widget.selected
+                  ? tokens.semanticColors.selection
+                  : _hovered || widget.active
+                  ? tokens.semanticColors.hover
+                  : Colors.transparent,
+              borderRadius: BorderRadius.circular(10),
+              border: widget.selected || widget.active
+                  ? Border.all(
+                      color: tokens.semanticColors.focus,
+                      width: tokens.highContrast ? 1.5 : 1,
+                    )
+                  : null,
+            ),
+            child: Row(
+              children: <Widget>[
+                if (widget.icon != null) ...<Widget>[
+                  Icon(
+                    widget.icon,
+                    size: 17,
+                    color: widget.selected
+                        ? palette.primary
+                        : palette.textSecondary,
+                  ),
+                  const SizedBox(width: 9),
+                ],
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: <Widget>[
                       Text(
-                        widget.subtitle!,
+                        widget.label,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: tokens.caption,
+                        style: tokens.label.copyWith(
+                          fontSize: 13.5,
+                          color: widget.selected
+                              ? palette.primary
+                              : palette.textPrimary,
+                          fontWeight: widget.selected
+                              ? FontWeight.w700
+                              : FontWeight.w500,
+                        ),
                       ),
-                  ],
+                      if (widget.subtitle != null)
+                        Text(
+                          widget.subtitle!,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: tokens.caption,
+                        ),
+                    ],
+                  ),
                 ),
-              ),
-              if (widget.selected) ...<Widget>[
-                const SizedBox(width: 8),
-                Icon(Icons.check_rounded, size: 17, color: palette.primary),
+                if (widget.selected) ...<Widget>[
+                  const SizedBox(width: 8),
+                  Icon(Icons.check_rounded, size: 17, color: palette.primary),
+                ],
               ],
-            ],
+            ),
           ),
         ),
       ),
@@ -749,7 +833,16 @@ class LxMultiSelectDropdown<T> extends StatefulWidget {
 
 class _LxMultiSelectDropdownState<T> extends State<LxMultiSelectDropdown<T>> {
   final LxPopoverController _popover = LxPopoverController();
+  final FocusNode _triggerFocus = FocusNode(
+    debugLabel: 'LxMultiSelectDropdown trigger',
+  );
   String _query = '';
+
+  @override
+  void dispose() {
+    _triggerFocus.dispose();
+    super.dispose();
+  }
 
   String _labelOf(T item) =>
       widget.itemLabel != null ? widget.itemLabel!(item) : '$item';
@@ -790,6 +883,7 @@ class _LxMultiSelectDropdownState<T> extends State<LxMultiSelectDropdown<T>> {
           },
           triggerBuilder: (BuildContext _, bool isOpen, VoidCallback toggle) {
             return Focus(
+              focusNode: _triggerFocus,
               onKeyEvent: (_, event) {
                 if (event is KeyDownEvent &&
                     !isOpen &&
@@ -1005,7 +1099,8 @@ class _LxMultiSelectDropdownState<T> extends State<LxMultiSelectDropdown<T>> {
                                 final item = filtered[index];
                                 final isSelected = widget.selectedValues
                                     .contains(item);
-                                final isActive = index == activeIndex;
+                                final isActive =
+                                    activeIndex >= 0 && index == activeIndex;
                                 return Semantics(
                                   checked: isSelected,
                                   label: _labelOf(item),

@@ -80,11 +80,15 @@ class _LxPopoverState extends State<LxPopover> with TickerProviderStateMixin {
   );
   final LxOverlayEntryController _overlayController =
       LxOverlayEntryController();
+
+  /// Orientation the overlay was last laid out for. When the screen rotates
+  /// or a desktop window is resized while open, the overlay is rebuilt and
+  /// re-anchored to the trigger instead of staying at stale coordinates.
+  Orientation? _layoutOrientation;
   late final AnimationController _animController;
   late final Animation<double> _fade;
   late final Animation<double> _scale;
   bool _isOpen = false;
-  FocusNode? _previousFocus;
 
   @override
   void initState() {
@@ -101,6 +105,20 @@ class _LxPopoverState extends State<LxPopover> with TickerProviderStateMixin {
     );
     _scale = Tween<double>(begin: 0.96, end: 1).animate(_fade);
     _bindController(widget.controller);
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (!_isOpen) return;
+    final orientation = MediaQuery.orientationOf(context);
+    if (_layoutOrientation != null && orientation != _layoutOrientation) {
+      _layoutOrientation = orientation;
+      // Re-anchor after the frame so the new constraints are in effect.
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted && _isOpen) _showOverlay();
+      });
+    }
   }
 
   @override
@@ -152,9 +170,14 @@ class _LxPopoverState extends State<LxPopover> with TickerProviderStateMixin {
 
   void _open() {
     if (!widget.enabled || _isOpen) return;
-    // Always use the root overlay so menus are not clipped by nested page,
-    // table, or scroll-view overlays. Coordinates are converted into that
-    // overlay's local space before calculating placement.
+    _showOverlay();
+    if (mounted) setState(() {});
+  }
+
+  /// Inserts (or re-inserts) the overlay entry anchored to the trigger's
+  /// current position. Safe to call again while open, e.g. after a resize.
+  void _showOverlay() {
+    if (!mounted) return;
     final overlay = Overlay.maybeOf(context, rootOverlay: true);
     final renderBox = context.findRenderObject() as RenderBox?;
     final overlayBox = overlay?.context.findRenderObject() as RenderBox?;
@@ -166,8 +189,7 @@ class _LxPopoverState extends State<LxPopover> with TickerProviderStateMixin {
       return;
     }
 
-    _previousFocus = FocusManager.instance.primaryFocus;
-
+    _layoutOrientation = MediaQuery.orientationOf(context);
     final tokens = LxTokens.of(context);
     final palette = tokens.palette;
     final screen = overlayBox.size;
@@ -245,10 +267,17 @@ class _LxPopoverState extends State<LxPopover> with TickerProviderStateMixin {
         .min(preferredHeight, math.max(1, openUpward ? spaceAbove : spaceBelow))
         .toDouble();
 
+    // Snapshot before flipping the flag: onOpenChanged and the open animation
+    // must only fire on the real closed -> open transition, not when the
+    // overlay is re-anchored after a resize or rotation.
+    final wasOpen = _isOpen;
     _isOpen = true;
     widget.controller?._isOpen = true;
-    widget.onOpenChanged?.call(true);
+    if (!wasOpen) widget.onOpenChanged?.call(true);
 
+    // The controller owns focus restoration for this overlay and uses the
+    // scope below to recognise focus that is still inside the popover.
+    _overlayController.ownedFocusScope = _overlayFocusScope;
     _overlayController.show(
       context,
       builder: (BuildContext overlayContext) {
@@ -320,7 +349,8 @@ class _LxPopoverState extends State<LxPopover> with TickerProviderStateMixin {
     final motionEnabled = context.lxMotionEnabled;
     _animController.duration = context.lxMotionDuration(tokens.motionDuration);
     if (motionEnabled) {
-      _animController.forward(from: 0);
+      // Re-anchoring an already open popover keeps its current opacity.
+      if (!wasOpen) _animController.forward(from: 0);
     } else {
       _animController.value = 1;
     }
@@ -346,36 +376,11 @@ class _LxPopoverState extends State<LxPopover> with TickerProviderStateMixin {
     if (!_isOpen) return;
     _isOpen = false;
     widget.controller?._isOpen = false;
-    final focusToRestore = _previousFocus;
-    final focusAtDismissal = FocusManager.instance.primaryFocus;
-    final shouldRestoreFocus =
-        restoreFocus &&
-        focusToRestore != null &&
-        (focusAtDismissal == null ||
-            identical(focusAtDismissal, focusToRestore) ||
-            _isWithinOverlayScope(focusAtDismissal));
-    _overlayController.remove();
+    // Focus restoration is delegated to the shared overlay controller so
+    // every overlay-based component follows one policy.
+    _overlayController.remove(restoreFocus: restoreFocus);
     widget.onOpenChanged?.call(false);
-    _previousFocus = null;
-    if (shouldRestoreFocus) {
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted &&
-            focusToRestore.context != null &&
-            focusToRestore.canRequestFocus) {
-          focusToRestore.requestFocus();
-        }
-      });
-    }
     if (mounted) setState(() {});
-  }
-
-  bool _isWithinOverlayScope(FocusNode? node) {
-    var current = node;
-    while (current != null) {
-      if (identical(current, _overlayFocusScope)) return true;
-      current = current.parent;
-    }
-    return false;
   }
 
   @override

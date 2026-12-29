@@ -129,18 +129,28 @@ class LxThemeController extends ChangeNotifier {
   double _radius;
   LxDesignPreset _designPreset;
 
+  /// Monotonic counter used to invalidate in-flight storage reads.
+  int _loadGeneration = 0;
+
+  /// True after [dispose]; late async completions must not notify listeners.
+  bool _disposed = false;
+
+  /// Bumps the generation so any in-flight [loadFromStorage]/[loadProfile]
+  /// result is discarded in favor of the change being made now.
+  void _invalidatePendingLoads() => _loadGeneration++;
+
   LxPalette get lightPalette => _lightPalette;
   set lightPalette(LxPalette value) {
     if (_lightPalette == value) return;
     _lightPalette = value;
-    notifyListeners();
+    _notify();
   }
 
   LxPalette get darkPalette => _darkPalette;
   set darkPalette(LxPalette value) {
     if (_darkPalette == value) return;
     _darkPalette = value;
-    notifyListeners();
+    _notify();
   }
 
   bool get isDark => _isDark;
@@ -182,20 +192,37 @@ class LxThemeController extends ChangeNotifier {
   ThemeData get themeData => LxTheme.build(tokens);
 
   /// Auto-load saved theme preferences using [storageAdapter] if provided.
+  ///
+  /// The load is guarded by a generation counter: any synchronous theme change
+  /// (or a newer load) made while the adapter is still reading bumps the
+  /// generation, so the stale read is discarded instead of overwriting the
+  /// user's newer choice. A disposed controller ignores late results entirely.
   Future<void> loadFromStorage() async {
     final adapter = storageAdapter;
-    if (adapter == null) return;
+    if (adapter == null || _disposed) return;
 
+    final generation = ++_loadGeneration;
     final dark = await adapter.loadThemeMode();
-    if (dark != null) _isDark = dark;
-
     final dir = await adapter.loadTextDirection();
-    if (dir != null) _textDirection = dir;
-
     final den = await adapter.loadDensity();
-    if (den != null) _density = den;
 
-    notifyListeners();
+    // Discard results that lost the race to a newer change or a dispose.
+    if (_disposed || generation != _loadGeneration) return;
+
+    var changed = false;
+    if (dark != null && dark != _isDark) {
+      _isDark = dark;
+      changed = true;
+    }
+    if (dir != null && dir != _textDirection) {
+      _textDirection = dir;
+      changed = true;
+    }
+    if (den != null && den != _density) {
+      _density = den;
+      changed = true;
+    }
+    if (changed) _notify();
   }
 
   /// Serialize the complete theme configuration as versioned JSON.
@@ -247,6 +274,13 @@ class LxThemeController extends ChangeNotifier {
     } else if (schemaVersion != 2) {
       throw const FormatException('Unsupported theme profile schema version.');
     }
+    // Reject keys the active schema does not know about. Silently ignoring a
+    // typo (e.g. `enabled3D`) would hide a broken profile from its author.
+    for (final key in profile.keys) {
+      if (!_knownProfileKeys.contains(key)) {
+        throw FormatException('Unknown theme profile field: $key');
+      }
+    }
 
     bool readBool(String key, bool fallback) {
       final value = profile[key];
@@ -278,10 +312,10 @@ class LxThemeController extends ChangeNotifier {
     }
 
     final light = profile['lightPalette'] == null
-        ? _lightPalette
+        ? (_preHighContrastLight ?? _lightPalette)
         : _paletteFromJson(profile['lightPalette'], Brightness.light);
     final dark = profile['darkPalette'] == null
-        ? _darkPalette
+        ? (_preHighContrastDark ?? _darkPalette)
         : _paletteFromJson(profile['darkPalette'], Brightness.dark);
     final directionName = profile['textDirection'];
     final direction = directionName == null
@@ -292,7 +326,9 @@ class LxThemeController extends ChangeNotifier {
         ? TextDirection.ltr
         : throw const FormatException('Invalid textDirection.');
     final font = profile['fontFamily'] ?? _fontFamily;
-    if (font is! String || font.trim().isEmpty) {
+    // Font family names are identifiers; reject empty or punctuation-only
+    // names so the typography fallback chain never receives garbage.
+    if (font is! String || !_fontFamilyPattern.hasMatch(font)) {
       throw const FormatException('Invalid fontFamily.');
     }
 
@@ -352,7 +388,7 @@ class LxThemeController extends ChangeNotifier {
     _fontFamily = font;
     _useGoogleFonts = nextGoogleFonts;
     _designPreset = nextDesignPreset;
-    notifyListeners();
+    _notify();
   }
 
   /// Save or restore a complete profile when the configured storage adapter
@@ -376,13 +412,40 @@ class LxThemeController extends ChangeNotifier {
       LxThemeProfileStorageAdapter adapter => adapter,
       _ => null,
     };
-    if (profileAdapter == null) return false;
+    if (profileAdapter == null || _disposed) return false;
 
+    final generation = ++_loadGeneration;
     final saved = await profileAdapter.loadThemeProfile();
+    // A newer user change, a newer load or a dispose wins over this read.
+    if (_disposed || generation != _loadGeneration) return false;
     if (saved == null || saved.isEmpty) return false;
     importThemeJson(saved);
     return true;
   }
+
+  /// Every key accepted by theme profile schema v2.
+  static const Set<String> _knownProfileKeys = <String>{
+    'schemaVersion',
+    'isDark',
+    'lightPalette',
+    'darkPalette',
+    'enable3D',
+    'enableMotion',
+    'enableHaptics',
+    'enableHighlight',
+    'highContrast',
+    'depth3D',
+    'surfaceStyle',
+    'textDirection',
+    'density',
+    'fontFamily',
+    'useGoogleFonts',
+    'radius',
+    'designPreset',
+  };
+
+  /// Letters, digits, spaces, `-` and `_`; must start with a letter.
+  static final RegExp _fontFamilyPattern = RegExp(r'^[A-Za-z][\w \-]{0,63}$');
 
   static Map<String, Object?> _paletteToJson(LxPalette palette) => {
     'primary': palette.primary.toARGB32(),
@@ -469,6 +532,18 @@ class LxThemeController extends ChangeNotifier {
     );
   }
 
+  /// Notifies listeners only while the controller is still alive.
+  void _notify() {
+    if (!_disposed) notifyListeners();
+  }
+
+  @override
+  void dispose() {
+    _disposed = true;
+    _invalidatePendingLoads();
+    super.dispose();
+  }
+
   /// Fire-and-forget persistence guarded against unhandled async errors.
   ///
   /// [LxThemeController] setters are synchronous: they update state and notify
@@ -477,6 +552,7 @@ class LxThemeController extends ChangeNotifier {
   /// the zone with an uncaught error.
   void _persist(Future<void>? pending) {
     if (pending == null) return;
+    _invalidatePendingLoads();
     unawaited(
       pending.catchError((Object error, StackTrace stackTrace) {
         onStorageError?.call(error, stackTrace);
@@ -492,31 +568,31 @@ class LxThemeController extends ChangeNotifier {
     if (_isDark == value) return;
     _isDark = value;
     _persist(storageAdapter?.saveThemeMode(value));
-    notifyListeners();
+    _notify();
   }
 
   void toggle3D() {
     _enable3D = !_enable3D;
-    notifyListeners();
+    _notify();
   }
 
   void set3D(bool value) {
     if (_enable3D == value) return;
     _enable3D = value;
-    notifyListeners();
+    _notify();
   }
 
   void setDepth3D(double value) {
     final clamped = value.clamp(LxTokens.minDepth3D, LxTokens.maxDepth3D);
     if (_depth3D == clamped) return;
     _depth3D = clamped;
-    notifyListeners();
+    _notify();
   }
 
   void setSurfaceStyle(LxSurfaceStyle style) {
     if (_surfaceStyle == style) return;
     _surfaceStyle = style;
-    notifyListeners();
+    _notify();
   }
 
   void toggleMotion() {
@@ -527,18 +603,18 @@ class LxThemeController extends ChangeNotifier {
   void setMotion(bool value) {
     if (_enableMotion == value) return;
     _enableMotion = value;
-    notifyListeners();
+    _notify();
   }
 
   void toggleHaptics() {
     _enableHaptics = !_enableHaptics;
-    notifyListeners();
+    _notify();
   }
 
   void setHaptics(bool value) {
     if (_enableHaptics == value) return;
     _enableHaptics = value;
-    notifyListeners();
+    _notify();
   }
 
   void toggleHighlight() {
@@ -548,7 +624,7 @@ class LxThemeController extends ChangeNotifier {
   void setHighlight(bool value) {
     if (_enableHighlight == value) return;
     _enableHighlight = value;
-    notifyListeners();
+    _notify();
   }
 
   void toggleHighContrast() {
@@ -571,7 +647,7 @@ class LxThemeController extends ChangeNotifier {
       _preHighContrastLight = null;
       _preHighContrastDark = null;
     }
-    notifyListeners();
+    _notify();
   }
 
   void toggleDirection() {
@@ -586,14 +662,14 @@ class LxThemeController extends ChangeNotifier {
     if (_textDirection == dir) return;
     _textDirection = dir;
     _persist(storageAdapter?.saveTextDirection(dir));
-    notifyListeners();
+    _notify();
   }
 
   void setDensity(LxDensity value) {
     if (_density == value) return;
     _density = value;
     _persist(storageAdapter?.saveDensity(value));
-    notifyListeners();
+    _notify();
   }
 
   void setPalettes({LxPalette? light, LxPalette? dark}) {
@@ -606,13 +682,13 @@ class LxThemeController extends ChangeNotifier {
       _darkPalette = dark;
       changed = true;
     }
-    if (changed) notifyListeners();
+    if (changed) _notify();
   }
 
   void setFontFamily(String family) {
     if (_fontFamily == family) return;
     _fontFamily = family;
-    notifyListeners();
+    _notify();
   }
 
   void setFontPreset(LxFontPreset preset) => setFontFamily(preset.familyName);
@@ -620,21 +696,21 @@ class LxThemeController extends ChangeNotifier {
   void setUseGoogleFonts(bool value) {
     if (_useGoogleFonts == value) return;
     _useGoogleFonts = value;
-    notifyListeners();
+    _notify();
   }
 
   void setRadius(double value) {
     final clamped = value.clamp(6.0, 28.0);
     if (_radius == clamped) return;
     _radius = clamped;
-    notifyListeners();
+    _notify();
   }
 
   /// Switch the whole visual/motion personality in one call.
   void setDesignPreset(LxDesignPreset preset) {
     if (_designPreset == preset) return;
     _designPreset = preset;
-    notifyListeners();
+    _notify();
   }
 }
 

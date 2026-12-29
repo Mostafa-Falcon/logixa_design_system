@@ -37,24 +37,55 @@ class _LxEntranceState extends State<LxEntrance> with TickerProviderStateMixin {
   late Animation<Offset> _slide;
   late Animation<double> _scale;
   Timer? _delayTimer;
-  bool _initialized = false;
+
+  /// True once the entrance has been started (or skipped for reduced motion).
+  /// Later dependency changes only react to motion toggles after this point.
+  bool _started = false;
+
+  /// Whether the last build ran with motion disabled.
+  bool _motionDisabled = false;
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    if (_initialized) return;
-    _initialized = true;
-
     final tokens = LxTokens.of(context);
     final disableAnimations = !context.lxMotionEnabled;
 
+    if (!_started) {
+      _started = true;
+      _motionDisabled = disableAnimations;
+      _buildController(tokens, disableAnimations);
+      _scheduleStart(disableAnimations);
+      return;
+    }
+
+    // Reduced motion toggled while the widget is alive. Turning it on must
+    // finish the entrance immediately (no flash, no delayed appearance);
+    // turning it off restarts the entrance from the beginning.
+    if (disableAnimations != _motionDisabled) {
+      _motionDisabled = disableAnimations;
+      _delayTimer?.cancel();
+      _delayTimer = null;
+      if (disableAnimations) {
+        _controller?.stop();
+        _controller?.value = 1;
+      } else {
+        _controller?.value = 0;
+        _scheduleStart(false);
+      }
+    }
+  }
+
+  void _buildController(LxTokens tokens, bool disableAnimations) {
     final duration = disableAnimations
         ? Duration.zero
         : (widget.duration ?? tokens.motionDuration * 2);
 
     _controller?.dispose();
     _controller = AnimationController(vsync: this, duration: duration);
-    _fade = CurvedAnimation(parent: _controller!, curve: tokens.motionCurve);
+    // Fade with the raw controller value so alpha is exactly 1 when the
+    // controller finishes, even if the motion curve ends below 1.
+    _fade = _controller!;
 
     final delta = widget.offset / 100;
     final isRtl = Directionality.maybeOf(context) == TextDirection.rtl;
@@ -74,18 +105,20 @@ class _LxEntranceState extends State<LxEntrance> with TickerProviderStateMixin {
       begin: disableAnimations ? 1 : widget.scaleBegin,
       end: 1,
     ).animate(_fade);
+  }
 
+  void _scheduleStart(bool disableAnimations) {
     if (disableAnimations) {
-      _controller!.value = 1.0;
+      _controller?.value = 1.0;
     } else if (widget.delay == Duration.zero) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted) unawaited(_controller?.forward());
+        if (mounted && !_motionDisabled) unawaited(_controller?.forward());
       });
     } else {
       WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (!mounted) return;
+        if (!mounted || _motionDisabled) return;
         _delayTimer = Timer(widget.delay, () {
-          if (mounted) unawaited(_controller?.forward());
+          if (mounted && !_motionDisabled) unawaited(_controller?.forward());
         });
       });
     }

@@ -168,7 +168,7 @@ class _ViewTemplatesShowcaseState extends State<ViewTemplatesShowcase> {
             title: 'View templates',
             subtitle:
                 'Composable pages built from the design-system primitives.',
-            badge: '1.3.8',
+            badge: '1.4.0',
           ),
         ),
         Padding(
