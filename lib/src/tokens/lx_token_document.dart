@@ -1,5 +1,7 @@
 import 'dart:convert';
 
+import 'package:logixa_design_system/src/tokens/token_trace.dart';
+
 /// A pure JSON migration from one token schema version to the next.
 typedef LxTokenMigration = Map<String, Object?> Function(
   Map<String, Object?> document,
@@ -32,7 +34,19 @@ class LxTokenDocument {
   }
 
   /// Parses a decoded JSON object and validates its schema before construction.
-  factory LxTokenDocument.fromJson(Map<String, Object?> json) {
+  factory LxTokenDocument.fromJson(Map<String, Object?> json) => lxTrace(
+    'LxTokenDocument.fromJson',
+    () => _parseJson(json),
+    args: <String, Object?>{
+      'schemaVersion': json['schemaVersion'],
+      'name': json['name'],
+    },
+  );
+
+  /// Body of [LxTokenDocument.fromJson] kept separate so the timeline span
+  /// wraps the whole validation path, including every `throw`.
+  // ignore: prefer_constructors_over_static_methods
+  static LxTokenDocument _parseJson(Map<String, Object?> json) {
     const allowedKeys = <String>{r'$schema', 'schemaVersion', 'name', 'tokens'};
     final unknownKeys = json.keys.where((key) => !allowedKeys.contains(key));
     if (unknownKeys.isNotEmpty) {
@@ -135,9 +149,13 @@ class LxTokenDocument {
   };
 
   /// Encodes the document as JSON for storage or cross-platform transport.
-  String encode({bool pretty = true}) => pretty
-      ? const JsonEncoder.withIndent('  ').convert(toJson())
-      : jsonEncode(toJson());
+  String encode({bool pretty = true}) => lxTrace(
+    'LxTokenDocument.encode',
+    () => pretty
+        ? const JsonEncoder.withIndent('  ').convert(toJson())
+        : jsonEncode(toJson()),
+    args: <String, Object?>{'name': name, 'pretty': pretty},
+  );
 
   /// Returns a new document with whole-value token references resolved.
   ///

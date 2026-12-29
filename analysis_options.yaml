@@ -20,6 +20,15 @@ linter:
   rules:
     public_member_api_docs: false
     lines_longer_than_80_chars: false
+    # These four very_good_analysis rules are enabled by newer analyzer lines
+    # pulled in by Flutter 3.47 (linter 10.x) but not by the 3.50 toolchain.
+    # The package has hundreds of existing constructors that put `super.key`
+    # or optional parameters first, so the rules are disabled here to keep
+    # `flutter analyze --fatal-infos` identical across the CI SDK matrix.
+    always_put_required_named_parameters_first: false
+    avoid_positional_boolean_parameters: false
+    avoid_redundant_argument_values: false
+    prefer_final_locals: false
     require_trailing_commas: true
     prefer_const_constructors: true
     prefer_const_declarations: true

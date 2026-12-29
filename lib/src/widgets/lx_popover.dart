@@ -89,6 +89,8 @@ class _LxPopoverState extends State<LxPopover> with TickerProviderStateMixin {
   @override
   void initState() {
     super.initState();
+    // Duration is assigned from the active motion tokens on open; 160ms is the
+    // neutral default used before the first build reads the theme.
     _animController = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 160),
@@ -313,11 +315,28 @@ class _LxPopoverState extends State<LxPopover> with TickerProviderStateMixin {
         );
       },
     );
-    if (tokens.effectiveMotionEnabled) {
+    // The open animation follows the theme's motion tokens and the unified
+    // reduced-motion rule (token switch, platform flag and adaptive policy).
+    final motionEnabled = context.lxMotionEnabled;
+    _animController.duration = tokens.effectiveMotionDuration;
+    if (motionEnabled) {
       _animController.forward(from: 0);
     } else {
       _animController.value = 1;
     }
+    // Move focus into the overlay as soon as its subtree is mounted.
+    //
+    // Without this the overlay scope is never the primary focus, so keyboard
+    // events keep going to the page behind the popover and the menu inside it
+    // can never be driven from the keyboard. The request runs after the frame
+    // because the overlay entry is built during that frame. A widget inside the
+    // content that asks for focus itself (e.g. an autofocus search field) takes
+    // precedence: the scope only keeps focus when nothing inside claimed it.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || !_isOpen) return;
+      if (_overlayFocusScope.hasFocus) return;
+      _overlayFocusScope.requestFocus();
+    });
     if (mounted) setState(() {});
   }
 

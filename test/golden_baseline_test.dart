@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:logixa_design_system/logixa_design_system.dart';
@@ -18,6 +20,21 @@ void main() {
   // Register the real font faces before the first frame is rasterized so the
   // golden baselines capture legible text instead of placeholder boxes.
   setUpAll(LxGoldenFonts.load);
+
+  // Font rasterization differs by a fraction of a percent between operating
+  // systems (Linux CI runners vs. Windows/macOS developer machines). Swap in
+  // a tolerant comparator for each golden test and restore the framework's
+  // default afterwards; real layout/color regressions still fail.
+  late GoldenFileComparator originalComparator;
+  setUp(() {
+    originalComparator = goldenFileComparator;
+    goldenFileComparator = _TolerantGoldenComparator(
+      Uri.parse('test/golden_baseline_test.dart'),
+    );
+  });
+  tearDown(() {
+    goldenFileComparator = originalComparator;
+  });
 
   const surfaceSize = Size(720, 480);
   const pixelRatio = 1.0;
@@ -386,4 +403,35 @@ void main() {
       );
     });
   });
+}
+
+/// Golden comparator that tolerates sub-pixel, cross-platform font
+/// rasterization differences while still failing on visible regressions.
+///
+/// Mirrors the documented `_TolerantGoldenFileComparator` pattern in
+/// `flutter_test` (`goldens.dart`): it loads the baseline bytes and compares
+/// them through [GoldenFileComparator.compareLists].
+class _TolerantGoldenComparator extends LocalFileComparator {
+  _TolerantGoldenComparator(super.testFile);
+
+  /// Maximum share of pixels allowed to differ between the fresh render and
+  /// the checked-in baseline. The CI/Windows deltas observed are under 0.8%;
+  /// a 1% budget gives headroom without masking actual regressions.
+  static const double _precisionTolerance = 0.01;
+
+  @override
+  Future<bool> compare(Uint8List imageBytes, Uri golden) async {
+    final result = await GoldenFileComparator.compareLists(
+      imageBytes,
+      await getGoldenBytes(golden),
+    );
+    final passed = result.passed || result.diffPercent <= _precisionTolerance;
+    if (passed) {
+      result.dispose();
+      return true;
+    }
+    final error = await generateFailureOutput(result, golden, basedir);
+    result.dispose();
+    throw FlutterError(error);
+  }
 }

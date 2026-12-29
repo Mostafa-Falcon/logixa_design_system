@@ -96,6 +96,18 @@ class LxTokens extends ThemeExtension<LxTokens> {
 
   /// Increases semantic state separation for users who need stronger contrast.
   final bool highContrast;
+
+  /// Minimum accepted [depth3D] intensity.
+  static const double minDepth3D = 0;
+
+  /// Maximum accepted [depth3D] intensity.
+  ///
+  /// This is the single source of truth for the depth range: the controller
+  /// clamps to it, JSON import validates against it, and the shadow getter
+  /// clamps to it, so a value set anywhere renders identically.
+  static const double maxDepth3D = 1.5;
+
+  /// 3D intensity in `[minDepth3D]..[maxDepth3D]`.
   final double depth3D;
   final LxSurfaceStyle surfaceStyle;
   final TextDirection textDirection;
@@ -136,6 +148,11 @@ class LxTokens extends ThemeExtension<LxTokens> {
       effectiveMotionEnabled ? motionDuration : Duration.zero;
 
   /// True when animations should be suppressed for reduced-motion settings.
+  ///
+  /// This reflects only the token-level switch. Widgets that have a
+  /// [BuildContext] must use [LxMotionContext.lxMotionEnabled] so the platform
+  /// `MediaQuery.disableAnimations` flag and the adaptive policy are folded in
+  /// through one place.
   bool get reduceMotion => !enableMotion;
 
   bool get effectiveMotionEnabled =>
@@ -144,7 +161,7 @@ class LxTokens extends ThemeExtension<LxTokens> {
   double get _effectiveDepth =>
       (!enable3D || surfaceStyle == LxSurfaceStyle.outlined)
       ? 0
-      : depth3D.clamp(0.0, 2.0);
+      : depth3D.clamp(minDepth3D, maxDepth3D);
 
   /// Layered ambient + directional light shadows for default 3D cards.
   List<BoxShadow> get cardShadows {
@@ -435,4 +452,30 @@ class LxTokens extends ThemeExtension<LxTokens> {
       designPreset: t < 0.5 ? designPreset : other.designPreset,
     );
   }
+}
+
+/// Single source of truth for whether motion should play in a subtree.
+///
+/// Motion is suppressed when any of these hold:
+/// - the theme tokens turn motion off (`enableMotion == false`);
+/// - the token motion duration is zero;
+/// - the platform or an enclosing adaptive scope asks for reduced motion
+///   through `MediaQuery.disableAnimations`.
+///
+/// Every animated Logixa widget resolves its durations through
+/// [lxMotionEnabled] so a user preference, the platform accessibility flag and
+/// the adaptive policy all behave identically.
+extension LxMotionContext on BuildContext {
+  /// Whether animations should run for this subtree.
+  bool get lxMotionEnabled {
+    final tokens = LxTokens.of(this);
+    if (!tokens.effectiveMotionEnabled) return false;
+    return !(MediaQuery.maybeDisableAnimationsOf(this) ?? false);
+  }
+
+  /// Motion duration that respects every reduced-motion source.
+  ///
+  /// Returns [Duration.zero] when [lxMotionEnabled] is false.
+  Duration lxMotionDuration(Duration duration) =>
+      lxMotionEnabled ? duration : Duration.zero;
 }

@@ -55,9 +55,35 @@ class LxDropdown<T> extends StatefulWidget {
 class _LxDropdownState<T> extends State<LxDropdown<T>> {
   final LxPopoverController _popover = LxPopoverController();
   String _query = '';
+  String? _errorText;
+  FormFieldState<T>? _fieldState;
 
   String _labelOf(T item) =>
       widget.itemLabel != null ? widget.itemLabel!(item) : '$item';
+
+  @override
+  void didUpdateWidget(covariant LxDropdown<T> oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    // A new externally supplied value makes any previous validation error
+    // stale, so the next submit re-validates against the current selection.
+    if (oldWidget.value != widget.value && _errorText != null) {
+      _errorText = null;
+      // The field state keeps its own error text; clearing it here keeps the
+      // next form validate() result consistent with the visible message.
+      _fieldState?.didChange(widget.value);
+    }
+  }
+
+  /// Clears the validation error as soon as the user picks or clears a value.
+  ///
+  /// Calling [FormFieldState.didChange] alone keeps the previous error text
+  /// until the next `Form.validate()`; re-validating here makes the message
+  /// disappear the moment a valid selection is made.
+  void _clearErrorOnChange(FormFieldState<T> field, T? next) {
+    _errorText = null;
+    field.didChange(next);
+    if (field.errorText != null) field.validate();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -73,17 +99,26 @@ class _LxDropdownState<T> extends State<LxDropdown<T>> {
     final isInteractive = widget.enabled && widget.onChanged != null;
 
     return FormField<T>(
-      key: ValueKey<T?>(widget.value),
+      // The field identity must not depend on the selected value: keying it by
+      // `widget.value` recreated the whole FormField state on every change,
+      // discarding validation state and resetting the internal value. Validation
+      // now lives on the state so the field keeps one stable identity.
       initialValue: widget.value,
-      validator: widget.validator,
+      validator: (T? value) {
+        final error = widget.validator?.call(value ?? widget.value);
+        _errorText = error;
+        return error;
+      },
       builder: (FormFieldState<T> field) {
+        _fieldState = field;
         final currentValue = widget.value ?? field.value;
         final hasValue =
             currentValue != null && widget.items.contains(currentValue);
         final displayText = hasValue
             ? _labelOf(currentValue as T)
             : (widget.hint ?? '');
-        final hasError = field.hasError;
+        final errorText = _errorText ?? field.errorText;
+        final hasError = errorText != null;
 
         return Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -120,9 +155,13 @@ class _LxDropdownState<T> extends State<LxDropdown<T>> {
                           return KeyEventResult.ignored;
                         }
                         final key = event.logicalKey;
-                        if (key == LogicalKeyboardKey.enter ||
-                            key == LogicalKeyboardKey.space ||
-                            key == LogicalKeyboardKey.arrowDown) {
+                        // Space must not activate while the menu is open and
+                        // a search field owns the focus; the menu handles its
+                        // own keys through the overlay focus scope.
+                        if (!isOpen &&
+                            (key == LogicalKeyboardKey.enter ||
+                                key == LogicalKeyboardKey.space ||
+                                key == LogicalKeyboardKey.arrowDown)) {
                           toggle();
                           return KeyEventResult.handled;
                         }
@@ -210,7 +249,7 @@ class _LxDropdownState<T> extends State<LxDropdown<T>> {
                                       isInteractive) ...<Widget>[
                                     InkWell(
                                       onTap: () {
-                                        field.didChange(null);
+                                        _clearErrorOnChange(field, null);
                                         widget.onChanged?.call(null);
                                       },
                                       borderRadius: BorderRadius.circular(999),
@@ -256,107 +295,267 @@ class _LxDropdownState<T> extends State<LxDropdown<T>> {
                                     _labelOf(item).toLowerCase().contains(q),
                               )
                               .toList();
+                    final selectedIndex = filtered.indexWhere(
+                      (T item) => hasValue && item == currentValue,
+                    );
+                    final initialActive = selectedIndex >= 0
+                        ? selectedIndex
+                        : 0;
 
-                    return Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: <Widget>[
-                        if (widget.searchable) ...<Widget>[
-                          Padding(
-                            padding: const EdgeInsets.fromLTRB(10, 10, 10, 6),
-                            child: Container(
-                              height: 36,
-                              decoration: BoxDecoration(
-                                color: palette.effectiveSurfaceSubtle,
-                                borderRadius: BorderRadius.circular(10),
-                                border: Border.all(color: palette.border),
-                              ),
-                              child: TextField(
-                                autofocus: true,
-                                onChanged: (String v) =>
-                                    setMenuState(() => _query = v),
-                                style: tokens.body.copyWith(
-                                  color: palette.textPrimary,
-                                  fontSize: 13,
+                    return _DropdownMenuKeyboardHandler(
+                      itemCount: filtered.length,
+                      initialActiveIndex: initialActive,
+                      // A searchable menu keeps focus in its text field so the
+                      // user can type; the menu only owns the keyboard when
+                      // there is no search box to type into.
+                      autofocus: !widget.searchable,
+                      onActivate: (int index) {
+                        if (index < 0 || index >= filtered.length) return;
+                        final item = filtered[index];
+                        _clearErrorOnChange(field, item);
+                        widget.onChanged?.call(item);
+                        close();
+                      },
+                      onDismiss: close,
+                      builder: (BuildContext _, int activeIndex) {
+                        return Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: <Widget>[
+                            if (widget.searchable) ...<Widget>[
+                              Padding(
+                                padding: const EdgeInsets.fromLTRB(
+                                  10,
+                                  10,
+                                  10,
+                                  6,
                                 ),
-                                decoration: InputDecoration(
-                                  hintText: widget.searchHint,
-                                  hintStyle: tokens.caption,
-                                  prefixIcon: Icon(
-                                    Icons.search_rounded,
-                                    size: 17,
-                                    color: palette.textMuted,
+                                child: Container(
+                                  height: 36,
+                                  decoration: BoxDecoration(
+                                    color: palette.effectiveSurfaceSubtle,
+                                    borderRadius: BorderRadius.circular(10),
+                                    border: Border.all(color: palette.border),
                                   ),
-                                  border: InputBorder.none,
-                                  enabledBorder: InputBorder.none,
-                                  focusedBorder: InputBorder.none,
-                                  filled: false,
-                                  contentPadding: const EdgeInsets.symmetric(
-                                    vertical: 8,
+                                  child: TextField(
+                                    autofocus: true,
+                                    onChanged: (String v) =>
+                                        setMenuState(() => _query = v),
+                                    style: tokens.body.copyWith(
+                                      color: palette.textPrimary,
+                                      fontSize: 13,
+                                    ),
+                                    decoration: InputDecoration(
+                                      hintText: widget.searchHint,
+                                      hintStyle: tokens.caption,
+                                      prefixIcon: Icon(
+                                        Icons.search_rounded,
+                                        size: 17,
+                                        color: palette.textMuted,
+                                      ),
+                                      border: InputBorder.none,
+                                      enabledBorder: InputBorder.none,
+                                      focusedBorder: InputBorder.none,
+                                      filled: false,
+                                      contentPadding:
+                                          const EdgeInsets.symmetric(
+                                            vertical: 8,
+                                          ),
+                                    ),
                                   ),
                                 ),
                               ),
-                            ),
-                          ),
-                          Divider(color: palette.border, height: 1),
-                        ],
-                        if (filtered.isEmpty)
-                          Padding(
-                            padding: const EdgeInsets.all(18),
-                            child: Text(
-                              widget.emptyLabel,
-                              style: tokens.caption,
-                            ),
-                          )
-                        else
-                          Flexible(
-                            child: ListView.builder(
-                              padding: const EdgeInsets.all(6),
-                              shrinkWrap: true,
-                              itemCount: filtered.length,
-                              itemBuilder: (BuildContext _, int index) {
-                                final item = filtered[index];
-                                final selected =
-                                    hasValue && item == currentValue;
-                                final subtitle = widget.itemSubtitle?.call(
-                                  item,
-                                );
-                                final itemIcon = widget.itemIcon?.call(item);
+                              Divider(color: palette.border, height: 1),
+                            ],
+                            if (filtered.isEmpty)
+                              Padding(
+                                padding: const EdgeInsets.all(18),
+                                child: Text(
+                                  widget.emptyLabel,
+                                  style: tokens.caption,
+                                ),
+                              )
+                            else
+                              Flexible(
+                                child: ListView.builder(
+                                  padding: const EdgeInsets.all(6),
+                                  shrinkWrap: true,
+                                  itemCount: filtered.length,
+                                  itemBuilder: (BuildContext _, int index) {
+                                    final item = filtered[index];
+                                    final selected =
+                                        hasValue && item == currentValue;
+                                    final subtitle = widget.itemSubtitle?.call(
+                                      item,
+                                    );
+                                    final itemIcon = widget.itemIcon?.call(
+                                      item,
+                                    );
 
-                                return Semantics(
-                                  button: true,
-                                  selected: selected,
-                                  label: _labelOf(item),
-                                  child: _DropdownOptionTile(
-                                    label: _labelOf(item),
-                                    subtitle: subtitle,
-                                    icon: itemIcon,
-                                    selected: selected,
-                                    onTap: () {
-                                      field.didChange(item);
-                                      widget.onChanged?.call(item);
-                                      close();
-                                    },
-                                  ),
-                                );
-                              },
-                            ),
-                          ),
-                      ],
+                                    return Semantics(
+                                      button: true,
+                                      selected: selected,
+                                      label: _labelOf(item),
+                                      child: _DropdownOptionTile(
+                                        label: _labelOf(item),
+                                        subtitle: subtitle,
+                                        icon: itemIcon,
+                                        selected: selected,
+                                        active: index == activeIndex,
+                                        onTap: () {
+                                          _clearErrorOnChange(field, item);
+                                          widget.onChanged?.call(item);
+                                          close();
+                                        },
+                                      ),
+                                    );
+                                  },
+                                ),
+                              ),
+                          ],
+                        );
+                      },
                     );
                   },
                 );
               },
             ),
-            if (hasError && field.errorText != null) ...<Widget>[
+            if (hasError) ...<Widget>[
               const SizedBox(height: 5),
               Text(
-                field.errorText!,
+                errorText,
                 style: tokens.caption.copyWith(color: palette.danger),
               ),
             ],
           ],
         );
       },
+    );
+  }
+}
+
+/// Shared keyboard navigation for dropdown menus.
+///
+/// Handles the full WAI-ARIA listbox key set for every dropdown variant:
+/// ArrowDown/ArrowUp move the active option, Home/End jump to the edges,
+/// Enter/Space activate the active option and Escape dismisses the menu.
+///
+/// The handler owns a [FocusNode] that takes focus when the menu opens, so key
+/// events are delivered to it instead of the page behind the overlay. When the
+/// menu contains a search field, that field requests focus itself and keeps it;
+/// the handler then only handles keys the field does not consume.
+class _DropdownMenuKeyboardHandler extends StatefulWidget {
+  const _DropdownMenuKeyboardHandler({
+    required this.itemCount,
+    required this.onActivate,
+    required this.onDismiss,
+    required this.builder,
+    this.initialActiveIndex = 0,
+    this.autofocus = true,
+  });
+
+  final int itemCount;
+  final int initialActiveIndex;
+  final ValueChanged<int> onActivate;
+  final VoidCallback onDismiss;
+  final Widget Function(BuildContext context, int activeIndex) builder;
+
+  /// Whether this handler should claim focus when the menu first opens.
+  ///
+  /// Searchable menus set this to `false` because their text field autofocuses
+  /// and must keep the keyboard for typing.
+  final bool autofocus;
+
+  @override
+  State<_DropdownMenuKeyboardHandler> createState() =>
+      _DropdownMenuKeyboardHandlerState();
+}
+
+class _DropdownMenuKeyboardHandlerState
+    extends State<_DropdownMenuKeyboardHandler> {
+  final FocusNode _focusNode = FocusNode(debugLabel: 'LxDropdown menu');
+  late int _activeIndex;
+
+  @override
+  void initState() {
+    super.initState();
+    _activeIndex = widget.itemCount == 0
+        ? 0
+        : widget.initialActiveIndex.clamp(0, widget.itemCount - 1);
+    if (widget.autofocus) {
+      // The overlay entry is mounted during this frame; request focus right
+      // after it so the menu, not the page, receives the next key event.
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _focusNode.requestFocus();
+      });
+    }
+  }
+
+  @override
+  void didUpdateWidget(covariant _DropdownMenuKeyboardHandler oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (_activeIndex >= widget.itemCount) {
+      _activeIndex = widget.itemCount == 0 ? 0 : widget.itemCount - 1;
+    }
+  }
+
+  @override
+  void dispose() {
+    _focusNode.dispose();
+    super.dispose();
+  }
+
+  KeyEventResult _handleKey(FocusNode node, KeyEvent event) {
+    if (event is! KeyDownEvent) {
+      return KeyEventResult.ignored;
+    }
+    final key = event.logicalKey;
+    if (key == LogicalKeyboardKey.escape) {
+      widget.onDismiss();
+      return KeyEventResult.handled;
+    }
+    if (widget.itemCount == 0) {
+      return KeyEventResult.ignored;
+    }
+    if (key == LogicalKeyboardKey.arrowDown) {
+      setState(() => _activeIndex = (_activeIndex + 1) % widget.itemCount);
+      return KeyEventResult.handled;
+    }
+    if (key == LogicalKeyboardKey.arrowUp) {
+      setState(
+        () => _activeIndex =
+            (_activeIndex - 1 + widget.itemCount) % widget.itemCount,
+      );
+      return KeyEventResult.handled;
+    }
+    if (key == LogicalKeyboardKey.home) {
+      setState(() => _activeIndex = 0);
+      return KeyEventResult.handled;
+    }
+    if (key == LogicalKeyboardKey.end) {
+      setState(() => _activeIndex = widget.itemCount - 1);
+      return KeyEventResult.handled;
+    }
+    if (key == LogicalKeyboardKey.enter ||
+        key == LogicalKeyboardKey.numpadEnter ||
+        key == LogicalKeyboardKey.space) {
+      widget.onActivate(_activeIndex);
+      return KeyEventResult.handled;
+    }
+    return KeyEventResult.ignored;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Focus(
+      focusNode: _focusNode,
+      // The menu is a single focus stop; options are activated through the
+      // active-index highlight rather than individual focus nodes.
+      skipTraversal: true,
+      onKeyEvent: _handleKey,
+      child: Builder(
+        builder: (BuildContext context) =>
+            widget.builder(context, _activeIndex),
+      ),
     );
   }
 }
@@ -368,12 +567,16 @@ class _DropdownOptionTile extends StatefulWidget {
     required this.onTap,
     this.subtitle,
     this.icon,
+    this.active = false,
   });
 
   final String label;
   final String? subtitle;
   final IconData? icon;
   final bool selected;
+
+  /// Whether the keyboard highlight currently sits on this option.
+  final bool active;
   final VoidCallback onTap;
 
   @override
@@ -404,11 +607,11 @@ class _DropdownOptionTileState extends State<_DropdownOptionTile> {
           decoration: BoxDecoration(
             color: widget.selected
                 ? tokens.semanticColors.selection
-                : _hovered
+                : _hovered || widget.active
                 ? tokens.semanticColors.hover
                 : Colors.transparent,
             borderRadius: BorderRadius.circular(10),
-            border: widget.selected
+            border: widget.selected || widget.active
                 ? Border.all(
                     color: tokens.semanticColors.focus,
                     width: tokens.highContrast ? 1.5 : 1,
@@ -549,6 +752,7 @@ class _LxMultiSelectDropdownState<T> extends State<LxMultiSelectDropdown<T>> {
             return Focus(
               onKeyEvent: (_, event) {
                 if (event is KeyDownEvent &&
+                    !isOpen &&
                     (event.logicalKey == LogicalKeyboardKey.enter ||
                         event.logicalKey == LogicalKeyboardKey.space ||
                         event.logicalKey == LogicalKeyboardKey.arrowDown)) {
@@ -638,7 +842,7 @@ class _LxMultiSelectDropdownState<T> extends State<LxMultiSelectDropdown<T>> {
               ),
             );
           },
-          contentBuilder: (BuildContext _, VoidCallback _) {
+          contentBuilder: (BuildContext _, VoidCallback close) {
             return StatefulBuilder(
               builder: (BuildContext _, StateSetter setMenuState) {
                 final q = _query.trim().toLowerCase();
@@ -651,153 +855,190 @@ class _LxMultiSelectDropdownState<T> extends State<LxMultiSelectDropdown<T>> {
                           )
                           .toList();
 
-                return Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: <Widget>[
-                    if (widget.searchable)
-                      Padding(
-                        padding: const EdgeInsets.fromLTRB(10, 10, 10, 6),
-                        child: Container(
-                          height: 36,
-                          decoration: BoxDecoration(
-                            color: palette.effectiveSurfaceSubtle,
-                            borderRadius: BorderRadius.circular(10),
-                            border: Border.all(color: palette.border),
-                          ),
-                          child: TextField(
-                            onChanged: (String v) =>
-                                setMenuState(() => _query = v),
-                            style: tokens.body.copyWith(
-                              color: palette.textPrimary,
-                              fontSize: 13,
-                            ),
-                            decoration: InputDecoration(
-                              hintText: widget.searchHint,
-                              hintStyle: tokens.caption,
-                              prefixIcon: Icon(
-                                Icons.search_rounded,
-                                size: 17,
-                                color: palette.textMuted,
-                              ),
-                              border: InputBorder.none,
-                              enabledBorder: InputBorder.none,
-                              focusedBorder: InputBorder.none,
-                              filled: false,
-                              contentPadding: const EdgeInsets.symmetric(
-                                vertical: 8,
-                              ),
-                            ),
-                          ),
-                        ),
-                      ),
-                    Padding(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 10,
-                        vertical: 4,
-                      ),
-                      child: Row(
-                        children: <Widget>[
-                          TextButton(
-                            onPressed: () {
-                              widget.onChanged(widget.items.toSet().toList());
-                              setMenuState(() {});
-                            },
-                            child: Text(widget.selectAllLabel),
-                          ),
-                          const Spacer(),
-                          TextButton(
-                            onPressed: () {
-                              widget.onChanged(<T>[]);
-                              setMenuState(() {});
-                            },
-                            child: Text(
-                              widget.clearAllLabel,
-                              style: TextStyle(color: palette.danger),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    Divider(color: palette.border, height: 1),
-                    if (filtered.isEmpty)
-                      Padding(
-                        padding: const EdgeInsets.all(18),
-                        child: Text(widget.emptyLabel, style: tokens.caption),
-                      )
-                    else
-                      Flexible(
-                        child: ListView.builder(
-                          padding: const EdgeInsets.all(6),
-                          shrinkWrap: true,
-                          itemCount: filtered.length,
-                          itemBuilder: (BuildContext _, int index) {
-                            final item = filtered[index];
-                            final isSelected = widget.selectedValues.contains(
-                              item,
-                            );
-                            return Semantics(
-                              checked: isSelected,
-                              label: _labelOf(item),
-                              child: InkWell(
+                return _DropdownMenuKeyboardHandler(
+                  itemCount: filtered.length,
+                  // The multi-select menu is searchable by default, so its
+                  // search field owns the keyboard and the handler stays out
+                  // of the focus chain unless search is disabled.
+                  autofocus: !widget.searchable,
+                  onDismiss: close,
+                  onActivate: (int index) {
+                    if (index < 0 || index >= filtered.length) return;
+                    final item = filtered[index];
+                    final next = List<T>.of(widget.selectedValues);
+                    if (next.contains(item)) {
+                      next.remove(item);
+                    } else {
+                      next.add(item);
+                    }
+                    widget.onChanged(next.toSet().toList());
+                    setMenuState(() {});
+                  },
+                  builder: (BuildContext _, int activeIndex) {
+                    return Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: <Widget>[
+                        if (widget.searchable)
+                          Padding(
+                            padding: const EdgeInsets.fromLTRB(10, 10, 10, 6),
+                            child: Container(
+                              height: 36,
+                              decoration: BoxDecoration(
+                                color: palette.effectiveSurfaceSubtle,
                                 borderRadius: BorderRadius.circular(10),
-                                onTap: () {
-                                  final next = List<T>.of(
-                                    widget.selectedValues,
-                                  );
-                                  if (isSelected) {
-                                    next.remove(item);
-                                  } else {
-                                    next.add(item);
-                                  }
-                                  widget.onChanged(next.toSet().toList());
-                                  setMenuState(() {});
-                                },
-                                child: Container(
-                                  padding: const EdgeInsets.symmetric(
-                                    horizontal: 10,
+                                border: Border.all(color: palette.border),
+                              ),
+                              child: TextField(
+                                onChanged: (String v) =>
+                                    setMenuState(() => _query = v),
+                                style: tokens.body.copyWith(
+                                  color: palette.textPrimary,
+                                  fontSize: 13,
+                                ),
+                                decoration: InputDecoration(
+                                  hintText: widget.searchHint,
+                                  hintStyle: tokens.caption,
+                                  prefixIcon: Icon(
+                                    Icons.search_rounded,
+                                    size: 17,
+                                    color: palette.textMuted,
+                                  ),
+                                  border: InputBorder.none,
+                                  enabledBorder: InputBorder.none,
+                                  focusedBorder: InputBorder.none,
+                                  filled: false,
+                                  contentPadding: const EdgeInsets.symmetric(
                                     vertical: 8,
-                                  ),
-                                  decoration: BoxDecoration(
-                                    color: isSelected
-                                        ? palette.primary.withValues(
-                                            alpha: 0.08,
-                                          )
-                                        : Colors.transparent,
-                                    borderRadius: BorderRadius.circular(10),
-                                  ),
-                                  child: Row(
-                                    children: <Widget>[
-                                      Icon(
-                                        isSelected
-                                            ? Icons.check_box_rounded
-                                            : Icons
-                                                  .check_box_outline_blank_rounded,
-                                        size: 19,
-                                        color: isSelected
-                                            ? palette.primary
-                                            : palette.textMuted,
-                                      ),
-                                      const SizedBox(width: 10),
-                                      Expanded(
-                                        child: Text(
-                                          _labelOf(item),
-                                          style: tokens.label.copyWith(
-                                            fontSize: 13.5,
-                                            color: isSelected
-                                                ? palette.primary
-                                                : palette.textPrimary,
-                                          ),
-                                        ),
-                                      ),
-                                    ],
                                   ),
                                 ),
                               ),
-                            );
-                          },
+                            ),
+                          ),
+                        Padding(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 10,
+                            vertical: 4,
+                          ),
+                          child: Row(
+                            children: <Widget>[
+                              TextButton(
+                                onPressed: () {
+                                  widget.onChanged(
+                                    widget.items.toSet().toList(),
+                                  );
+                                  setMenuState(() {});
+                                },
+                                child: Text(widget.selectAllLabel),
+                              ),
+                              const Spacer(),
+                              TextButton(
+                                onPressed: () {
+                                  widget.onChanged(<T>[]);
+                                  setMenuState(() {});
+                                },
+                                child: Text(
+                                  widget.clearAllLabel,
+                                  style: TextStyle(color: palette.danger),
+                                ),
+                              ),
+                            ],
+                          ),
                         ),
-                      ),
-                  ],
+                        Divider(color: palette.border, height: 1),
+                        if (filtered.isEmpty)
+                          Padding(
+                            padding: const EdgeInsets.all(18),
+                            child: Text(
+                              widget.emptyLabel,
+                              style: tokens.caption,
+                            ),
+                          )
+                        else
+                          Flexible(
+                            child: ListView.builder(
+                              padding: const EdgeInsets.all(6),
+                              shrinkWrap: true,
+                              itemCount: filtered.length,
+                              itemBuilder: (BuildContext _, int index) {
+                                final item = filtered[index];
+                                final isSelected = widget.selectedValues
+                                    .contains(item);
+                                final isActive = index == activeIndex;
+                                return Semantics(
+                                  checked: isSelected,
+                                  label: _labelOf(item),
+                                  child: InkWell(
+                                    borderRadius: BorderRadius.circular(10),
+                                    onTap: () {
+                                      final next = List<T>.of(
+                                        widget.selectedValues,
+                                      );
+                                      if (isSelected) {
+                                        next.remove(item);
+                                      } else {
+                                        next.add(item);
+                                      }
+                                      widget.onChanged(next.toSet().toList());
+                                      setMenuState(() {});
+                                    },
+                                    child: Container(
+                                      padding: const EdgeInsets.symmetric(
+                                        horizontal: 10,
+                                        vertical: 8,
+                                      ),
+                                      decoration: BoxDecoration(
+                                        color: isSelected
+                                            ? palette.primary.withValues(
+                                                alpha: 0.08,
+                                              )
+                                            : isActive
+                                            ? palette.primary.withValues(
+                                                alpha: 0.05,
+                                              )
+                                            : Colors.transparent,
+                                        borderRadius: BorderRadius.circular(10),
+                                        border: isActive
+                                            ? Border.all(
+                                                color: palette.primary,
+                                                width: 1,
+                                              )
+                                            : null,
+                                      ),
+                                      child: Row(
+                                        children: <Widget>[
+                                          Icon(
+                                            isSelected
+                                                ? Icons.check_box_rounded
+                                                : Icons
+                                                      .check_box_outline_blank_rounded,
+                                            size: 19,
+                                            color: isSelected
+                                                ? palette.primary
+                                                : palette.textMuted,
+                                          ),
+                                          const SizedBox(width: 10),
+                                          Expanded(
+                                            child: Text(
+                                              _labelOf(item),
+                                              style: tokens.label.copyWith(
+                                                fontSize: 13.5,
+                                                color: isSelected
+                                                    ? palette.primary
+                                                    : palette.textPrimary,
+                                              ),
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                  ),
+                                );
+                              },
+                            ),
+                          ),
+                      ],
+                    );
+                  },
                 );
               },
             );

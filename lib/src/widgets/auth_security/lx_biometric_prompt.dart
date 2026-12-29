@@ -151,7 +151,7 @@ class _BiometricRingState extends State<_BiometricRing>
   Widget build(BuildContext context) {
     final tokens = LxTokens.of(context);
     final palette = tokens.palette;
-    final reduceMotion = !tokens.enableMotion;
+    final reduceMotion = !context.lxMotionEnabled;
 
     return SizedBox(
       width: widget.size,

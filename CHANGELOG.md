@@ -1,3 +1,15 @@
+# Changelog
+
+## 1.3.3
+
+- **Added the standard Logixa badge header, ecosystem table, License and
+  Credits footer**, matching the other packages in the ecosystem.
+- **Version references refreshed** to `1.3.3` in the installation snippet and
+  the snapshot line.
+- **Unified the author credit** to `Eng. Mostafa Mousa (Abu Raheem)` so the
+  spelling matches the other Logixa packages.
+- `dart pub publish --dry-run` reports 0 warnings.
+
 ## 1.3.2 — Flutter 3.47 analyzer gate and portable showcase build
 
 - **Flutter 3.47 CI gate** — constructor parameter ordering normalized in `LxErrorState`, `LxOfflineBanner` and the exported barrel is now sorted alphabetically, so `flutter analyze --fatal-infos` passes on the minimum supported SDK as well as 3.50.
@@ -327,8 +339,6 @@
 - Added a dedicated `logixa_design_system_visual.dart` entrypoint and widget tests for material presets, blur surfaces, shadows, and reduced-motion behavior.
 - Kept effects opt-in and documented performance guidance for large lists and lower-end devices.
 - Clarification: these are Flutter UI compositing effects, not a real-time 3D renderer.
-
-# Changelog
 
 All notable changes to this package are documented here.
 

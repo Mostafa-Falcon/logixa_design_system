@@ -25,11 +25,10 @@ abstract final class LxMotionEngine {
   }
 
   /// Whether motion should run in the current widget context.
-  static bool isEnabled(BuildContext context) {
-    final tokens = LxTokens.of(context);
-    return tokens.effectiveMotionEnabled &&
-        !(MediaQuery.maybeDisableAnimationsOf(context) ?? false);
-  }
+  ///
+  /// Delegates to [LxMotionContext.lxMotionEnabled] so the token switch, the
+  /// platform accessibility flag and the adaptive policy share one rule.
+  static bool isEnabled(BuildContext context) => context.lxMotionEnabled;
 
   static Duration _scale(Duration duration, double scale) =>
       Duration(milliseconds: (duration.inMilliseconds * scale).round());

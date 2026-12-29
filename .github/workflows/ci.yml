@@ -86,6 +86,8 @@ jobs:
         run: dart format --output=none --set-exit-if-changed lib test example/lib example/test
       - name: Analyze package
         run: flutter analyze --fatal-infos
+      - name: Check public API snapshot
+        run: python3 scripts/check_api_snapshot.py
       - name: Run package tests with coverage
         run: flutter test --coverage
       - name: Compare golden image baselines

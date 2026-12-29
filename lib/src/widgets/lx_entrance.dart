@@ -46,9 +46,7 @@ class _LxEntranceState extends State<LxEntrance> with TickerProviderStateMixin {
     _initialized = true;
 
     final tokens = LxTokens.of(context);
-    final disableAnimations =
-        !tokens.enableMotion ||
-        (MediaQuery.maybeDisableAnimationsOf(context) ?? false);
+    final disableAnimations = !context.lxMotionEnabled;
 
     final duration = disableAnimations
         ? Duration.zero

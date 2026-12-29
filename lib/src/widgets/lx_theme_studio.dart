@@ -369,8 +369,8 @@ class LxThemeStudio extends StatelessWidget {
                       _ValueSlider(
                         label: 'Depth intensity',
                         value: controller.depth3D,
-                        min: 0,
-                        max: 1.5,
+                        min: LxTokens.minDepth3D,
+                        max: LxTokens.maxDepth3D,
                         divisions: 15,
                         onChanged: (value) {
                           controller.setDepth3D(value);

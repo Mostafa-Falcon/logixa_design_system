@@ -1,12 +1,16 @@
 # logixa_design_system
 
+<!-- LOGIXA:BADGES -->
+[![pub.dev](https://img.shields.io/pub/v/logixa_design_system.svg)](https://pub.dev/packages/logixa_design_system)
+[![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
+[![Dart](https://img.shields.io/badge/Dart-%5E3.13.0-0175C2?logo=dart)](https://dart.dev)
+[![Flutter](https://img.shields.io/badge/Flutter-%3E%3D3.47.0-02569B?logo=flutter)](https://flutter.dev)
+[![Logixa Digital Systems](https://img.shields.io/badge/Logixa-Digital%20Systems-111827?logo=github)](https://logixa-ds.vercel.app/)
+<!-- /LOGIXA:BADGES -->
+
 A unified, **brand-aware, responsive Flutter design system with optional depth and visual effects** for desktop, tablet, and mobile applications — ERP suites, POS terminals, chat & support apps, delivery & maps apps, e-commerce stores, and analytics dashboards.
 
-Current snapshot: **`1.3.2`**.
-
-[![Flutter](https://img.shields.io/badge/Flutter-%3E%3D3.47.0-02569B?logo=flutter)](https://flutter.dev)
-[![Dart](https://img.shields.io/badge/Dart-%5E3.13.0-0175C2?logo=dart)](https://dart.dev)
-[![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
+Current snapshot: **`1.3.3`**.
 
 ---
 
@@ -27,7 +31,7 @@ Current snapshot: **`1.3.2`**.
 
 ```yaml
 dependencies:
-  logixa_design_system: ^1.3.2
+  logixa_design_system: ^1.3.3
 ```
 
 Requires Dart `^3.13.0` and Flutter `>=3.47.0`.
@@ -339,24 +343,41 @@ Hosted CI (Flutter 3.47/3.50 matrix), the Flutter Web release build and the Next
 - [Web showcase guide](doc/WEB_DEMO.md)
 - [Changelog](CHANGELOG.md)
 
-## Author & Credits
+<!-- LOGIXA:ECOSYSTEM -->
+## Part of the Logixa ecosystem
 
-Developed with ❤️ by **Logixa Digital Systems**
+Every Logixa package is **standalone by default** — adopt only what you
+need. They are also designed to compose: no package depends on another,
+so you can mix and match freely without version lock-in.
 
-- **Lead Architect & Creator**: Eng. Mostafa Mousa (أبو رحيم / Abu Raheem)
-- **Official Showcase & Web Demo**: [logixa-ds.vercel.app](https://logixa-ds.vercel.app/)
+| Package | Use it for |
+| :--- | :--- |
+| [`logixa_state`](https://pub.dev/packages/logixa_state) | Signals, BLoC, commands and Arabic i18n |
+| [`logixa_db_sync`](https://pub.dev/packages/logixa_db_sync) | Offline-first SQLite to Supabase sync |
+| [`logixa_math`](https://pub.dev/packages/logixa_math) | ERP, payroll, finance and geodesy math |
+| [`logixa_logger`](https://pub.dev/packages/logixa_logger) | Structured, privacy-redacting telemetry |
+
+Integrations are opt-in and live in the host app, not in the libraries:
+bridge `logixa_state` to `logixa_logger` through `LxStateEngine.observer`,
+and feed `logixa_db_sync` (`SyncTelemetry.onEvent` / `SyncConfig.logger`)
+and `logixa_math` (`LxMathTelemetry.onEvent`) into `logixa_logger` with
+`LxTelemetryBridge`. See the [ecosystem guide](https://github.com/Mostafa-Falcon/logixa_ecosystem#readme)
+for end-to-end wiring, including the `LogPipeline.minLevel` gotcha that
+silently drops `debug` records.
+
+<!-- /LOGIXA:ECOSYSTEM -->
+<!-- LOGIXA:FOOTER -->
+## License & changelog
+
+MIT — see the [LICENSE](LICENSE) file and the [CHANGELOG](CHANGELOG.md) for release history.
+
+## Credits
+
+Developed by **Logixa Digital Systems** — Lead Architect:
+Eng. Mostafa Mousa (أبو رحيم / Abu Raheem).
+
+- **Official showcase**: [logixa-ds.vercel.app](https://logixa-ds.vercel.app/)
 - **pub.dev**: [pub.dev/packages/logixa_design_system](https://pub.dev/packages/logixa_design_system)
+- **Source**: [github.com/Mostafa-Falcon/logixa_design_system](https://github.com/Mostafa-Falcon/logixa_design_system)
 
-## Like it? Get in touch
-
-If `logixa_design_system` helps your project, please give the package a **like on pub.dev** — it supports the team and helps other developers find it.
-
-- **Like on pub.dev**: [pub.dev/packages/logixa_design_system](https://pub.dev/packages/logixa_design_system)
-- **Comments, issues or ideas**: [github.com/Mostafa-Falcon/logixa_design_system/issues](https://github.com/Mostafa-Falcon/logixa_design_system/issues)
-- **Contact the team**: [logixa-ds.vercel.app](https://logixa-ds.vercel.app/)
-
-Feedback is always welcome — report a bug, request a feature, or tell us how you use the package.
-
-## License
-
-MIT — see [LICENSE](LICENSE).
+<!-- /LOGIXA:FOOTER -->

@@ -119,11 +119,8 @@ class LxMotionSwitcher extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final tokens = LxTokens.of(context);
     final spec = LxMotionSpec.fromPreset(preset);
-    final reduceMotion =
-        !tokens.effectiveMotionEnabled ||
-        (MediaQuery.maybeDisableAnimationsOf(context) ?? false);
+    final reduceMotion = !context.lxMotionEnabled;
 
     return AnimatedSwitcher(
       duration: reduceMotion ? Duration.zero : (duration ?? spec.normal),
@@ -215,10 +212,7 @@ class _LxTiltSurfaceState extends State<LxTiltSurface> {
 
   @override
   Widget build(BuildContext context) {
-    final tokens = LxTokens.of(context);
-    final reduceMotion =
-        !tokens.effectiveMotionEnabled ||
-        (MediaQuery.maybeDisableAnimationsOf(context) ?? false);
+    final reduceMotion = !context.lxMotionEnabled;
     final duration = reduceMotion ? Duration.zero : widget.duration;
     final theme = Theme.of(context);
     final background = widget.backgroundColor ?? theme.colorScheme.surface;

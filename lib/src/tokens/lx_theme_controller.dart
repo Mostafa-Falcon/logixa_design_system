@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
@@ -67,6 +68,7 @@ abstract interface class LxThemeProfileStoreAdapter {
 class LxThemeController extends ChangeNotifier {
   LxThemeController({
     this.storageAdapter,
+    this.onStorageError,
     LxPalette lightPalette = const LxPalette.standard(),
     LxPalette darkPalette = const LxPalette.dark(),
     bool isDark = false,
@@ -91,7 +93,7 @@ class LxThemeController extends ChangeNotifier {
        _enableHaptics = enableHaptics,
        _enableHighlight = enableHighlight,
        _highContrast = highContrast,
-       _depth3D = depth3D,
+       _depth3D = depth3D.clamp(LxTokens.minDepth3D, LxTokens.maxDepth3D),
        _surfaceStyle = surfaceStyle,
        _textDirection = textDirection,
        _density = density,
@@ -101,6 +103,13 @@ class LxThemeController extends ChangeNotifier {
        _designPreset = designPreset;
 
   final LxThemeStorageAdapter? storageAdapter;
+
+  /// Called when a background persistence write fails.
+  ///
+  /// Theme changes apply to the UI immediately; the write is fire-and-forget
+  /// so a slow or failing storage adapter never blocks a rebuild. Failures are
+  /// reported here instead of surfacing as an unhandled async error.
+  final void Function(Object error, StackTrace stackTrace)? onStorageError;
   LxPalette _lightPalette;
   LxPalette _darkPalette;
   bool _isDark;
@@ -294,7 +303,12 @@ class LxThemeController extends ChangeNotifier {
     final nextHaptics = readBool('enableHaptics', _enableHaptics);
     final nextHighlight = readBool('enableHighlight', _enableHighlight);
     final nextHighContrast = readBool('highContrast', _highContrast);
-    final nextDepth = readDouble('depth3D', _depth3D, 0, 1.5);
+    final nextDepth = readDouble(
+      'depth3D',
+      _depth3D,
+      LxTokens.minDepth3D,
+      LxTokens.maxDepth3D,
+    );
     final nextRadius = readDouble('radius', _radius, 6, 28);
     final nextSurface = readEnum<LxSurfaceStyle>(
       'surfaceStyle',
@@ -455,6 +469,21 @@ class LxThemeController extends ChangeNotifier {
     );
   }
 
+  /// Fire-and-forget persistence guarded against unhandled async errors.
+  ///
+  /// [LxThemeController] setters are synchronous: they update state and notify
+  /// listeners at once, then persist in the background. The future is marked
+  /// as handled and routed to [onStorageError] so a broken adapter cannot crash
+  /// the zone with an uncaught error.
+  void _persist(Future<void>? pending) {
+    if (pending == null) return;
+    unawaited(
+      pending.catchError((Object error, StackTrace stackTrace) {
+        onStorageError?.call(error, stackTrace);
+      }),
+    );
+  }
+
   void toggleDark() {
     setDark(!_isDark);
   }
@@ -462,7 +491,7 @@ class LxThemeController extends ChangeNotifier {
   void setDark(bool value) {
     if (_isDark == value) return;
     _isDark = value;
-    storageAdapter?.saveThemeMode(value);
+    _persist(storageAdapter?.saveThemeMode(value));
     notifyListeners();
   }
 
@@ -478,7 +507,7 @@ class LxThemeController extends ChangeNotifier {
   }
 
   void setDepth3D(double value) {
-    final clamped = value.clamp(0.0, 1.5);
+    final clamped = value.clamp(LxTokens.minDepth3D, LxTokens.maxDepth3D);
     if (_depth3D == clamped) return;
     _depth3D = clamped;
     notifyListeners();
@@ -556,14 +585,14 @@ class LxThemeController extends ChangeNotifier {
   void setDirection(TextDirection dir) {
     if (_textDirection == dir) return;
     _textDirection = dir;
-    storageAdapter?.saveTextDirection(dir);
+    _persist(storageAdapter?.saveTextDirection(dir));
     notifyListeners();
   }
 
   void setDensity(LxDensity value) {
     if (_density == value) return;
     _density = value;
-    storageAdapter?.saveDensity(value);
+    _persist(storageAdapter?.saveDensity(value));
     notifyListeners();
   }
 

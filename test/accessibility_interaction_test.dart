@@ -47,6 +47,14 @@ void main() {
     await tester.pumpAndSettle();
     expect(controller.isOpen, isTrue);
 
+    // Focus must leave the page and enter the overlay while the popover is
+    // open, otherwise keyboard events keep hitting the trigger underneath.
+    expect(focusNode.hasPrimaryFocus, isFalse);
+    expect(
+      FocusManager.instance.primaryFocus?.debugLabel,
+      'LxPopover overlay focus scope',
+    );
+
     controller.close();
     await tester.pumpAndSettle();
     expect(controller.isOpen, isFalse);
@@ -236,4 +244,108 @@ void main() {
     final right = tester.getRect(find.byIcon(Icons.chevron_right_rounded));
     expect(left.center.dx, lessThan(right.center.dx));
   });
+
+  testWidgets('dropdown keeps its FormField identity when the value changes', (
+    WidgetTester tester,
+  ) async {
+    String? value;
+    final formKey = GlobalKey<FormState>();
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: StatefulBuilder(
+            builder: (BuildContext context, StateSetter setState) {
+              return Form(
+                key: formKey,
+                child: LxDropdown<String>(
+                  value: value,
+                  label: 'Branch',
+                  hint: 'Select a branch',
+                  items: const <String>['Main', 'North'],
+                  validator: (String? selected) =>
+                      selected == null ? 'Required' : null,
+                  onChanged: (String? next) => setState(() => value = next),
+                ),
+              );
+            },
+          ),
+        ),
+      ),
+    );
+
+    // Invalid state must survive picking a valid value instead of recreating
+    // the field and silently dropping its validation state.
+    expect(formKey.currentState!.validate(), isFalse);
+    await tester.pump();
+    expect(find.text('Required'), findsOneWidget);
+
+    await tester.tap(find.text('Select a branch'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('North'));
+    await tester.pumpAndSettle();
+
+    expect(value, 'North');
+    expect(find.text('Required'), findsNothing);
+    expect(formKey.currentState!.validate(), isTrue);
+  });
+
+  testWidgets(
+    'dropdown menu navigates with arrows, Home, End, Enter and Escape',
+    (WidgetTester tester) async {
+      String? value;
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: StatefulBuilder(
+              builder: (BuildContext context, StateSetter setState) {
+                return LxDropdown<String>(
+                  value: value,
+                  label: 'Branch',
+                  hint: 'Select a branch',
+                  items: const <String>['Main', 'North', 'South'],
+                  onChanged: (String? next) => setState(() => value = next),
+                );
+              },
+            ),
+          ),
+        ),
+      );
+
+      // Open from the keyboard, then move to the last option with End.
+      // The hint text sits inside the focusable trigger, so its context
+      // resolves the Focus node that owns the key handling.
+      final triggerContext = tester.element(find.text('Select a branch'));
+      Focus.of(triggerContext).requestFocus();
+      await tester.pump();
+      await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+      await tester.pumpAndSettle();
+
+      await tester.sendKeyEvent(LogicalKeyboardKey.end);
+      await tester.pump();
+      await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+      await tester.pumpAndSettle();
+      expect(value, 'South');
+
+      // Re-open, jump to the first option with Home, then close with Escape.
+      await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+      await tester.pumpAndSettle();
+      await tester.sendKeyEvent(LogicalKeyboardKey.home);
+      await tester.pump();
+      await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+      await tester.pumpAndSettle();
+      expect(find.text('Main'), findsNothing);
+
+      // ArrowUp from the first option wraps to the last one.
+      await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+      await tester.pumpAndSettle();
+      await tester.sendKeyEvent(LogicalKeyboardKey.home);
+      await tester.pump();
+      await tester.sendKeyEvent(LogicalKeyboardKey.arrowUp);
+      await tester.pump();
+      await tester.sendKeyEvent(LogicalKeyboardKey.space);
+      await tester.pumpAndSettle();
+      expect(value, 'South');
+    },
+  );
 }

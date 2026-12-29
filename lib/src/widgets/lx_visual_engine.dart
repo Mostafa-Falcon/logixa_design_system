@@ -174,7 +174,7 @@ class _LxMaterialSurfaceState extends State<LxMaterialSurface> {
     final accent = widget.accentColor ?? theme.colorScheme.primary;
     final border = widget.borderColor ?? theme.colorScheme.outlineVariant;
     final shadow = widget.shadowColor ?? theme.shadowColor;
-    final reduceMotion = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+    final reduceMotion = !context.lxMotionEnabled;
     // Surfaces inherit scene lighting when the caller left the default
     // configuration; explicit lighting on the widget still takes priority.
     final depthTheme = widget.useDepthTheme
@@ -844,7 +844,7 @@ class _LxParallaxState extends State<LxParallax> {
 
   @override
   Widget build(BuildContext context) {
-    final reduceMotion = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+    final reduceMotion = !context.lxMotionEnabled;
     final active = widget.enabled && !reduceMotion;
     return LayoutBuilder(
       builder: (context, constraints) {
