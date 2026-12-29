@@ -1,5 +1,18 @@
 # Changelog
 
+## 1.3.8
+
+- **Release tooling: public API snapshot is self-consistent again.** The
+  snapshot generator only matched non-generic function declarations, so the
+  generic declarations `lxTraceAsync<T>`, `showLxAdaptiveSheet<T>` and
+  `showLxPickerSheet<T>` were written into the baseline without ever being
+  detected on the next run, which made CI report a breaking drift. The
+  function regex now accepts an optional `<...>` type-parameter clause and the
+  snapshot was regenerated (16 additive entries, no removals).
+- **Release status docs restored.** Added `doc/RELEASE_STATUS_1.3.8.md` and
+  refreshed the README version references so the static release audit is back
+  to 39/39 checks.
+
 ## 1.3.7
 
 - **Controlled `LxDropdown` can be cleared again.** The field previously

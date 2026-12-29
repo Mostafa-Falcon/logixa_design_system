@@ -58,7 +58,9 @@ TOP_LEVEL_RE = re.compile(
     r"(?P<name>[A-Za-z_][A-Za-z0-9_]*)\s*(=|;)"
 )
 FUNC_RE = re.compile(
-    r"^(?P<ret>[A-Za-z0-9_<>, ?.()]+?)\s+(?P<name>[A-Za-z_][A-Za-z0-9_]*)\s*\("
+    # Optional generic type-parameter clause before "(" so declarations such as
+    # `Future<T> showLxPickerSheet<T>(` are captured like plain functions.
+    r"^(?P<ret>[A-Za-z0-9_<>, ?.()]+?)\s+(?P<name>[A-Za-z_][A-Za-z0-9_]*)\s*(?:<[^>]*>)?\s*\("
 )
 
 
