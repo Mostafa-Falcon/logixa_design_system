@@ -12,3 +12,12 @@ linter:
   rules:
     public_member_api_docs: false
     lines_longer_than_80_chars: false
+    # Mirror the package-level disables: these four rules are enabled by the
+    # newer analyzer line pulled in by Flutter 3.47 but not by the 3.50
+    # toolchain. The gallery code follows the same constructor/parameter
+    # conventions as the library, so the same opt-outs keep the example
+    # analysis identical across the CI SDK matrix.
+    always_put_required_named_parameters_first: false
+    avoid_positional_boolean_parameters: false
+    avoid_redundant_argument_values: false
+    prefer_final_locals: false
