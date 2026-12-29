@@ -1,5 +1,22 @@
 # Changelog
 
+## 1.3.7
+
+- **Controlled `LxDropdown` can be cleared again.** The field previously
+  resolved its value as `widget.value ?? field.value`, so when a controlled
+  parent set its state back to `null` the widget fell through to the internal
+  `FormFieldState` value and kept showing the old selection. The state now
+  tracks the last externally supplied value and treats `widget.value` as
+  authoritative whenever the parent passes a non-null value or changes it;
+  clearing the selection to `null` now shows the hint again. Uncontrolled
+  usage (constant `value`, internal selection) is unchanged.
+- **Validation state survives external updates.** Clearing the stale error in
+  `didUpdateWidget` no longer goes through `didChange` (which could re-seed
+  the field value); the error is dropped and the field rebuilds.
+- Added 4 widget tests in `test/accessibility_interaction_test.dart`: the
+  controlled clear-to-null path, the uncontrolled rebuild path, the clearable
+  inline button emitting `null`, and an external value swap.
+
 ## 1.3.6
 
 - **Row taps restored on the desktop grid.** `LxEnterpriseTable.onRowTap` was

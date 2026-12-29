@@ -348,4 +348,152 @@ void main() {
       expect(value, 'South');
     },
   );
+
+  testWidgets(
+    'controlled dropdown shows the hint again when the parent clears it',
+    (WidgetTester tester) async {
+      String? value = 'Main';
+      late StateSetter update;
+
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: StatefulBuilder(
+              builder: (BuildContext context, StateSetter setState) {
+                update = setState;
+                return LxDropdown<String>(
+                  value: value,
+                  label: 'Branch',
+                  hint: 'Select a branch',
+                  items: const <String>['Main', 'North'],
+                  onChanged: (String? next) => setState(() => value = next),
+                );
+              },
+            ),
+          ),
+        ),
+      );
+      expect(find.text('Main'), findsOneWidget);
+
+      // Parent resets its own state to null: the field must follow the
+      // controlled value instead of keeping the previous selection.
+      update(() => value = null);
+      await tester.pumpAndSettle();
+      expect(find.text('Select a branch'), findsOneWidget);
+      expect(find.text('Main'), findsNothing);
+
+      // Picking again still works and reports the new value.
+      await tester.tap(find.text('Select a branch'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('North'));
+      await tester.pumpAndSettle();
+      expect(value, 'North');
+      expect(find.text('North'), findsOneWidget);
+    },
+  );
+
+  testWidgets('dropdown internal value survives unrelated parent rebuilds', (
+    WidgetTester tester,
+  ) async {
+    String? value;
+    late StateSetter rebuild;
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: StatefulBuilder(
+            builder: (BuildContext context, StateSetter setState) {
+              rebuild = setState;
+              return LxDropdown<String>(
+                value: value,
+                hint: 'Select a branch',
+                items: const <String>['Main', 'North'],
+                onChanged: (String? next) => value = next,
+              );
+            },
+          ),
+        ),
+      ),
+    );
+
+    await tester.tap(find.text('Select a branch'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('North'));
+    await tester.pumpAndSettle();
+    expect(value, 'North');
+    expect(find.text('North'), findsOneWidget);
+
+    // A rebuild that does not change the parent's value must not reset the
+    // uncontrolled selection back to the hint.
+    rebuild(() {});
+    await tester.pumpAndSettle();
+    expect(find.text('North'), findsOneWidget);
+    expect(find.text('Select a branch'), findsNothing);
+  });
+
+  testWidgets(
+    'clearable controlled dropdown emits null and falls back to the hint',
+    (WidgetTester tester) async {
+      String? value = 'Main';
+
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: StatefulBuilder(
+              builder: (BuildContext context, StateSetter setState) {
+                return LxDropdown<String>(
+                  value: value,
+                  hint: 'Pick',
+                  items: const <String>['Main', 'North'],
+                  clearable: true,
+                  onChanged: (String? next) => setState(() => value = next),
+                );
+              },
+            ),
+          ),
+        ),
+      );
+      expect(find.text('Main'), findsOneWidget);
+
+      // Tapping the inline clear button reports null to the parent and the
+      // field goes back to its hint instead of keeping the old selection.
+      await tester.tap(find.byIcon(Icons.close_rounded));
+      await tester.pumpAndSettle();
+      expect(value, isNull);
+      expect(find.text('Pick'), findsOneWidget);
+      expect(find.text('Main'), findsNothing);
+    },
+  );
+
+  testWidgets('controlled dropdown follows an external swap to another value', (
+    WidgetTester tester,
+  ) async {
+    String? value = 'Main';
+    late StateSetter update;
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: StatefulBuilder(
+            builder: (BuildContext context, StateSetter setState) {
+              update = setState;
+              return LxDropdown<String>(
+                value: value,
+                hint: 'Pick',
+                items: const <String>['Main', 'North'],
+                onChanged: (String? next) => setState(() => value = next),
+              );
+            },
+          ),
+        ),
+      ),
+    );
+
+    // The parent swaps the selection from the outside (no user interaction):
+    // the field must show the new value immediately.
+    update(() => value = 'North');
+    await tester.pumpAndSettle();
+    expect(find.text('North'), findsOneWidget);
+    expect(find.text('Main'), findsNothing);
+  });
 }

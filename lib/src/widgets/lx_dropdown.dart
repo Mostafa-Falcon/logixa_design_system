@@ -56,30 +56,69 @@ class _LxDropdownState<T> extends State<LxDropdown<T>> {
   final LxPopoverController _popover = LxPopoverController();
   String _query = '';
   String? _errorText;
-  FormFieldState<T>? _fieldState;
+
+  /// Internal selection owned by the FormField.
+  ///
+  /// The widget can be used either controlled (the caller owns `widget.value`
+  /// and feeds the selection back through `onChanged`) or uncontrolled (the
+  /// caller passes a constant value and lets the field keep the selection).
+  /// Distinguishing the two with [_lastExternalValue] is what lets a
+  /// controlled parent clear the selection to `null` and see the field go
+  /// back to its hint instead of resurrecting the previous value.
+  T? _internalValue;
+
+  /// The last [LxDropdown.value] seen by this state, used to detect when the
+  /// parent changed the value from the outside.
+  late T? _lastExternalValue;
 
   String _labelOf(T item) =>
       widget.itemLabel != null ? widget.itemLabel!(item) : '$item';
 
   @override
+  void initState() {
+    super.initState();
+    _lastExternalValue = widget.value;
+    _internalValue = widget.value;
+  }
+
+  @override
   void didUpdateWidget(covariant LxDropdown<T> oldWidget) {
     super.didUpdateWidget(oldWidget);
     // A new externally supplied value makes any previous validation error
-    // stale, so the next submit re-validates against the current selection.
-    if (oldWidget.value != widget.value && _errorText != null) {
-      _errorText = null;
-      // The field state keeps its own error text; clearing it here keeps the
-      // next form validate() result consistent with the visible message.
-      _fieldState?.didChange(widget.value);
+    // stale and becomes the field's new selection. Comparing against the
+    // previous widget value (not the internal state) tells a genuine external
+    // change apart from the echo of our own onChanged callback.
+    if (oldWidget.value != widget.value) {
+      _lastExternalValue = widget.value;
+      _internalValue = widget.value;
+      if (_errorText != null) {
+        _errorText = null;
+        // The field state keeps its own error text; clearing it here keeps the
+        // next form validate() result consistent with the visible message.
+        if (mounted) setState(() {});
+      }
     }
   }
 
-  /// Clears the validation error as soon as the user picks or clears a value.
+  /// Resolves the value shown by the field.
   ///
-  /// Calling [FormFieldState.didChange] alone keeps the previous error text
+  /// The widget is controlled when the parent passed a non-null value at
+  /// construction or changed it afterwards; in that mode `widget.value` is
+  /// authoritative even when it is `null`. Otherwise the internal selection
+  /// (written by [_select]) is used.
+  T? _resolveValue() {
+    final externalChanged = widget.value != _lastExternalValue;
+    if (widget.value != null || externalChanged) return widget.value;
+    return _internalValue;
+  }
+
+  /// Applies a user-driven selection and keeps the internal value in sync.
+  ///
+  /// Calling [FormFieldState.didChange] alone keeps a previous error text
   /// until the next `Form.validate()`; re-validating here makes the message
   /// disappear the moment a valid selection is made.
-  void _clearErrorOnChange(FormFieldState<T> field, T? next) {
+  void _select(FormFieldState<T> field, T? next) {
+    _internalValue = next;
     _errorText = null;
     field.didChange(next);
     if (field.errorText != null) field.validate();
@@ -110,8 +149,7 @@ class _LxDropdownState<T> extends State<LxDropdown<T>> {
         return error;
       },
       builder: (FormFieldState<T> field) {
-        _fieldState = field;
-        final currentValue = widget.value ?? field.value;
+        final currentValue = _resolveValue();
         final hasValue =
             currentValue != null && widget.items.contains(currentValue);
         final displayText = hasValue
@@ -249,7 +287,7 @@ class _LxDropdownState<T> extends State<LxDropdown<T>> {
                                       isInteractive) ...<Widget>[
                                     InkWell(
                                       onTap: () {
-                                        _clearErrorOnChange(field, null);
+                                        _select(field, null);
                                         widget.onChanged?.call(null);
                                       },
                                       borderRadius: BorderRadius.circular(999),
@@ -314,7 +352,7 @@ class _LxDropdownState<T> extends State<LxDropdown<T>> {
                       onActivate: (int index) {
                         if (index < 0 || index >= filtered.length) return;
                         final item = filtered[index];
-                        _clearErrorOnChange(field, item);
+                        _select(field, item);
                         widget.onChanged?.call(item);
                         close();
                       },
@@ -404,7 +442,7 @@ class _LxDropdownState<T> extends State<LxDropdown<T>> {
                                         selected: selected,
                                         active: index == activeIndex,
                                         onTap: () {
-                                          _clearErrorOnChange(field, item);
+                                          _select(field, item);
                                           widget.onChanged?.call(item);
                                           close();
                                         },

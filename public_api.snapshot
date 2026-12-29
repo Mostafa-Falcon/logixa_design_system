@@ -845,6 +845,7 @@ fn lxFormatBytes
 fn lxMotionDuration
 fn lxTableBodyHeight
 fn lxTableResolveViewportHeight
+fn lxTraceAsync
 fn markNeedsBuild
 fn materialsFor
 fn maybeOf
@@ -926,11 +927,13 @@ fn setValue
 fn shouldReclip
 fn shouldRepaint
 fn show
+fn showLxAdaptiveSheet
 fn showLxColorPickerDialog
 fn showLxCommandPalette
 fn showLxConfirmDialog
 fn showLxDatePicker
 fn showLxLightbox
+fn showLxPickerSheet
 fn showLxPromptDialog
 fn showLxScreenshotShareSheet
 fn showLxTimePicker
