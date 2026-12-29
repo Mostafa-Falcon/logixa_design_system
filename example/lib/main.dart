@@ -378,7 +378,7 @@ class _GalleryHomeState extends State<GalleryHome> {
       ],
       windowBar: LxWindowBar(
         title: 'Logixa Design System',
-        subtitle: 'v1.2.0',
+        subtitle: 'v1.3.8',
         center: LxCommandTrigger(onTap: _openPalette),
         onMinimize: () {},
         onMaximizeOrRestore: () {},
@@ -618,7 +618,7 @@ class _GalleryHomeState extends State<GalleryHome> {
         LxPageHeader(
           title: 'LX Theme Studio',
           subtitle: 'خصص هوية التطبيق والثيم والعمق والحركة والاتجاه مباشرة',
-          badge: 'v1.2.0',
+          badge: 'v1.3.8',
           actions: <Widget>[
             LxButton(
               label: 'مستكشف التوكنز',
@@ -676,7 +676,7 @@ class _GalleryHomeState extends State<GalleryHome> {
         const LxPageHeader(
           title: 'LX Visual Engine',
           subtitle: 'معاينة الخامات والإضاءة والعمق والحركة في مكان واحد',
-          badge: 'v1.2.0',
+          badge: 'v1.3.8',
         ),
         const SizedBox(height: 20),
         Container(
