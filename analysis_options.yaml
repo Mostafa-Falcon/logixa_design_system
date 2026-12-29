@@ -3,6 +3,11 @@ include: package:very_good_analysis/analysis_options.yaml
 analyzer:
   exclude:
     - build/**
+    # `example/` is a separate package with its own analysis_options.yaml;
+    # excluding it here keeps `flutter analyze` (and the publish workflow) scoped
+    # to the library instead of resolving the example without its own
+    # pubspec.lock, which made newer Flutter SDKs flag example-only lints.
+    - example/**
   errors:
     deprecated_member_use: ignore
     deprecated_member_use_from_same_package: ignore

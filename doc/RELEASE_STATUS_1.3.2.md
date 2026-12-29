@@ -1,16 +1,16 @@
-# Release Status — Logixa Design System 1.3.1
+# Release Status — Logixa Design System 1.3.2
 
-**Status: release.** `1.3.1` is the Flutter 3.47/3.50-clean release of the `1.3.0` line (three new widgets plus the repaired API-doc generator) and the first version published from `1.0.1`.
+**Status: release.** `1.3.2` is the Flutter 3.47/3.50-clean release of the `1.3.0` line (three new widgets plus the repaired API-doc generator) and the first version published from `1.0.1`.
 
 ## Current package versions
 
-- Flutter package: `logixa_design_system` `1.3.1`.
+- Flutter package: `logixa_design_system` `1.3.2`.
 - JavaScript core: `@logixa/design-tokens` `1.0.0`.
 - React consumer: `@logixa/design-tokens-react` `1.0.0`.
 - Next.js showcase: `@logixa/token-showcase` `1.0.0`.
 - Portable token schema: `1.0.0` (independent of package versions).
 
-## What ships in 1.3.1
+## What ships in 1.3.2
 
 - **LxStepper** — Multi-step progress indicator (horizontal/vertical) with clickable steps, animated connectors and active/completed/error/skipped states (`lib/src/widgets/lx_stepper.dart`).
 - **LxMentionField** — Text field with `@mention` autocomplete overlay and keyboard navigation (`lib/src/widgets/lx_mention_field.dart`).
@@ -32,4 +32,4 @@
 | `dart pub publish --dry-run` | 0 warnings |
 | `npm run build` (showcase) | success |
 
-The 1.0 API surface is unchanged; 1.3.1 is additive relative to the published 1.0.1.
+The 1.0 API surface is unchanged; 1.3.2 is additive relative to the published 1.0.1.
