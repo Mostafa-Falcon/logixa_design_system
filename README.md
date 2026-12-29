@@ -10,7 +10,7 @@
 
 A unified, **brand-aware, responsive Flutter design system with optional depth and visual effects** for desktop, tablet, and mobile applications — ERP suites, POS terminals, chat & support apps, delivery & maps apps, e-commerce stores, and analytics dashboards.
 
-Current snapshot: **`1.3.3`**.
+Current snapshot: **`1.3.4`**.
 
 ---
 
