@@ -135,54 +135,56 @@ class LxWindowBar extends StatelessWidget {
       type: MaterialType.transparency,
       child: Container(
         height: height,
-      padding: const EdgeInsets.symmetric(horizontal: 12),
-      decoration: BoxDecoration(
-        color: background,
-        border: Border(
-          bottom: BorderSide(
-            color: isBrandDark
-                ? Colors.white.withValues(alpha: 0.08)
-                : palette.border,
-          ),
-        ),
-        boxShadow: tokens.enable3D ? tokens.windowShadows : const <BoxShadow>[],
-      ),
-      child: Row(
-        children: <Widget>[
-          if (_isMacLayout) ...<Widget>[controls, const SizedBox(width: 12)],
-          Expanded(
-            child: GestureDetector(
-              behavior: HitTestBehavior.translucent,
-              onPanStart: onDragStart != null ? (_) => onDragStart!() : null,
-              onDoubleTap: onDoubleTapTitleBar ?? onMaximizeOrRestore,
-              child: Row(
-                children: <Widget>[
-                  Flexible(child: brandSection),
-                  if (center != null) ...<Widget>[
-                    const SizedBox(width: 16),
-                    Expanded(
-                      child: Align(
-                        child: ConstrainedBox(
-                          constraints: const BoxConstraints(maxWidth: 420),
-                          child: center,
-                        ),
-                      ),
-                    ),
-                  ] else
-                    const Spacer(),
-                ],
-              ),
+        padding: const EdgeInsets.symmetric(horizontal: 12),
+        decoration: BoxDecoration(
+          color: background,
+          border: Border(
+            bottom: BorderSide(
+              color: isBrandDark
+                  ? Colors.white.withValues(alpha: 0.08)
+                  : palette.border,
             ),
           ),
-          if (actions.isNotEmpty) ...<Widget>[
-            Row(mainAxisSize: MainAxisSize.min, children: actions),
-            const SizedBox(width: 8),
+          boxShadow: tokens.enable3D
+              ? tokens.windowShadows
+              : const <BoxShadow>[],
+        ),
+        child: Row(
+          children: <Widget>[
+            if (_isMacLayout) ...<Widget>[controls, const SizedBox(width: 12)],
+            Expanded(
+              child: GestureDetector(
+                behavior: HitTestBehavior.translucent,
+                onPanStart: onDragStart != null ? (_) => onDragStart!() : null,
+                onDoubleTap: onDoubleTapTitleBar ?? onMaximizeOrRestore,
+                child: Row(
+                  children: <Widget>[
+                    Flexible(child: brandSection),
+                    if (center != null) ...<Widget>[
+                      const SizedBox(width: 16),
+                      Expanded(
+                        child: Align(
+                          child: ConstrainedBox(
+                            constraints: const BoxConstraints(maxWidth: 420),
+                            child: center,
+                          ),
+                        ),
+                      ),
+                    ] else
+                      const Spacer(),
+                  ],
+                ),
+              ),
+            ),
+            if (actions.isNotEmpty) ...<Widget>[
+              Row(mainAxisSize: MainAxisSize.min, children: actions),
+              const SizedBox(width: 8),
+            ],
+            if (!_isMacLayout) controls,
           ],
-          if (!_isMacLayout) controls,
-        ],
+        ),
       ),
-    ),
-  );
+    );
   }
 }
 
