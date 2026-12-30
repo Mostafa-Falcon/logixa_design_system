@@ -961,7 +961,7 @@ class _SidebarNavTileState extends State<_SidebarNavTile> {
         : selected
         ? Colors.white
         : widget.isBrandDark
-        ? Colors.white.withValues(alpha: _hovered ? 0.98 : 0.82)
+        ? Colors.white.withValues(alpha: _hovered ? 1.0 : 0.90)
         : (_hovered ? palette.textPrimary : palette.textSecondary);
 
     final Decoration decoration = widget.accordionStyle

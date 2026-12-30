@@ -552,6 +552,12 @@ class LxThemeController extends ChangeNotifier {
   /// Enqueues storage writes sequentially per persistence slot so rapid user
   /// toggles (`dark -> light`) always complete in invocation order, while the
   /// first write to an idle slot begins immediately.
+  ///
+  /// Lifecycle: a write that is already in flight when [dispose] is called is
+  /// allowed to settle, but every step still queued behind it is dropped by
+  /// the `_disposed` guard in `runStep` so a disposed controller never starts
+  /// a new write. Pending entries still drain from `_persistQueues`, so
+  /// [waitForPendingWrites] completes instead of hanging.
   void _enqueuePersist(
     _PersistSlot slot,
     Future<void> Function(LxThemeStorageAdapter adapter) write,
@@ -565,7 +571,14 @@ class LxThemeController extends ChangeNotifier {
       try {
         await write(adapter);
       } on Object catch (error, stackTrace) {
-        onStorageError?.call(error, stackTrace);
+        // A broken storage adapter must not poison the queue. Isolate the
+        // callback too: if it throws, later queued writes still run and the
+        // fire-and-forget future remains settled.
+        try {
+          onStorageError?.call(error, stackTrace);
+        } on Object {
+          // Intentionally ignored: reporting failures cannot fail persistence.
+        }
       }
     }
 
@@ -588,6 +601,10 @@ class LxThemeController extends ChangeNotifier {
       await Future.wait<void>(List<Future<void>>.of(_persistQueues.values));
     }
   }
+
+  /// Whether any background persistence write is still pending.
+  @visibleForTesting
+  bool get hasPendingWrites => _persistQueues.isNotEmpty;
 
   void toggleDark() {
     setDark(!_isDark);

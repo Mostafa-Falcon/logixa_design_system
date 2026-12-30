@@ -293,10 +293,92 @@ void main() {
         expect(adapter.recordedModes, <bool>[true, false]);
       },
     );
+    test(
+      'a throwing storage error callback does not poison later writes',
+      () async {
+        final adapter = _OrderedWriteAdapter(failFirstWrite: true);
+        var callbackCalls = 0;
+        final controller = LxThemeController(
+          storageAdapter: adapter,
+          onStorageError: (_, _) {
+            callbackCalls++;
+            throw StateError('error hook failed');
+          },
+        );
+        addTearDown(controller.dispose);
+
+        controller
+          ..setDark(true)
+          ..setDark(false);
+
+        await Future<void>.delayed(Duration.zero);
+        adapter.firstWriteGate.complete();
+        await controller.waitForPendingWrites();
+
+        expect(callbackCalls, 1);
+        expect(adapter.recordedModes, <bool>[false]);
+      },
+    );
+
+    test(
+      'dispose lets the in-flight write settle but drops queued writes',
+      () async {
+        final adapter = _OrderedWriteAdapter();
+        final controller = LxThemeController(storageAdapter: adapter);
+
+        // The first write is blocked; the second is queued behind it.
+        // ignore: cascade_invocations
+        controller
+          ..setDark(true)
+          ..setDark(false);
+        await Future<void>.delayed(Duration.zero);
+        expect(adapter.startedModes, <bool>[true]);
+
+        // Release the blocked write and dispose while the second is queued.
+        adapter.firstWriteGate.complete();
+        controller.dispose();
+        await controller.waitForPendingWrites();
+
+        // The in-flight write finishes, the queued one never starts.
+        expect(adapter.recordedModes, <bool>[true]);
+        expect(adapter.startedModes, <bool>[true]);
+      },
+    );
+
+    test(
+      'dispose prevents further writes and waitForPendingWrites settles',
+      () async {
+        final adapter = _OrderedWriteAdapter();
+        final controller = LxThemeController(storageAdapter: adapter);
+
+        // Keep the two toggles as one cascade; the explicit dispose below is
+        // intentionally separate so the test can dispose mid-queue.
+        // ignore: cascade_invocations
+        controller
+          ..setDark(true)
+          ..setDark(false);
+        await Future<void>.delayed(Duration.zero);
+
+        adapter.firstWriteGate.complete();
+        controller.dispose();
+        await controller.waitForPendingWrites();
+
+        // No new writes are accepted after dispose.
+        controller
+          ..setDark(true)
+          ..setDark(false);
+        await Future<void>.delayed(Duration.zero);
+        expect(adapter.startedModes, <bool>[true]);
+        expect(adapter.recordedModes, <bool>[true]);
+      },
+    );
   });
 }
 
 class _OrderedWriteAdapter implements LxThemeStorageAdapter {
+  _OrderedWriteAdapter({this.failFirstWrite = false});
+
+  final bool failFirstWrite;
   final Completer<void> firstWriteGate = Completer<void>();
   final List<bool> startedModes = <bool>[];
   final List<bool> recordedModes = <bool>[];
@@ -315,6 +397,9 @@ class _OrderedWriteAdapter implements LxThemeStorageAdapter {
     startedModes.add(isDark);
     if (startedModes.length == 1) {
       await firstWriteGate.future;
+    }
+    if (startedModes.length == 1 && failFirstWrite) {
+      throw StateError('storage failed');
     }
     recordedModes.add(isDark);
   }

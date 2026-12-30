@@ -55,15 +55,18 @@ double lxTableResolveViewportHeight(
   BoxConstraints constraints,
   int rowCount, {
   double rowHeight = kLxTableRowHeight,
+  double headingHeight = 0,
   double? maxViewportHeight,
 }) {
   final bodyHeight = lxTableBodyHeight(rowCount, rowHeight: rowHeight);
   if (bodyHeight <= 0) return 0;
-  final fallback = maxViewportHeight ?? kLxTableUnboundedViewport;
+  final totalHeight = headingHeight + bodyHeight;
+  final fallback =
+      (maxViewportHeight ?? kLxTableUnboundedViewport) + headingHeight;
   final bounded = constraints.hasBoundedHeight && constraints.maxHeight.isFinite
       ? math.min(constraints.maxHeight, fallback)
       : fallback;
-  return math.min(bodyHeight, bounded);
+  return math.min(totalHeight, bounded);
 }
 
 /// A virtualized table that pins a header row and lazily builds body rows.
@@ -196,6 +199,7 @@ class LxVirtualTable extends StatelessWidget {
           constraints,
           rowCount,
           rowHeight: rowHeight,
+          headingHeight: headingHeight,
           maxViewportHeight: maxViewportHeight,
         );
         return SizedBox(
