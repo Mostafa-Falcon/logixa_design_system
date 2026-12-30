@@ -9,6 +9,8 @@ import 'package:logixa_design_system/src/tokens/lx_theme.dart';
 import 'package:logixa_design_system/src/tokens/lx_tokens.dart';
 import 'package:logixa_design_system/src/tokens/lx_typography.dart';
 
+enum _PersistSlot { mode, direction, density }
+
 /// Lightweight interface for persisting and restoring theme preferences
 /// (e.g. via SharedPreferences, Hive, or HydratedBloc) without adding direct
 /// third-party dependencies to logixa_design_system.
@@ -544,20 +546,47 @@ class LxThemeController extends ChangeNotifier {
     super.dispose();
   }
 
-  /// Fire-and-forget persistence guarded against unhandled async errors.
-  ///
-  /// [LxThemeController] setters are synchronous: they update state and notify
-  /// listeners at once, then persist in the background. The future is marked
-  /// as handled and routed to [onStorageError] so a broken adapter cannot crash
-  /// the zone with an uncaught error.
-  void _persist(Future<void>? pending) {
-    if (pending == null) return;
+  final Map<_PersistSlot, Future<void>> _persistQueues =
+      <_PersistSlot, Future<void>>{};
+
+  /// Enqueues storage writes sequentially per persistence slot so rapid user
+  /// toggles (`dark -> light`) always complete in invocation order, while the
+  /// first write to an idle slot begins immediately.
+  void _enqueuePersist(
+    _PersistSlot slot,
+    Future<void> Function(LxThemeStorageAdapter adapter) write,
+  ) {
+    final adapter = storageAdapter;
+    if (adapter == null || _disposed) return;
     _invalidatePendingLoads();
-    unawaited(
-      pending.catchError((Object error, StackTrace stackTrace) {
+
+    Future<void> runStep() async {
+      if (_disposed) return;
+      try {
+        await write(adapter);
+      } on Object catch (error, stackTrace) {
         onStorageError?.call(error, stackTrace);
-      }),
-    );
+      }
+    }
+
+    final existing = _persistQueues[slot];
+    late final Future<void> step;
+    step = (existing == null ? runStep() : existing.then((_) => runStep()))
+        .whenComplete(() {
+          if (identical(_persistQueues[slot], step)) {
+            _persistQueues.remove(slot);
+          }
+        });
+    _persistQueues[slot] = step;
+    unawaited(step);
+  }
+
+  /// Waits for any queued background persistence writes to settle.
+  @visibleForTesting
+  Future<void> waitForPendingWrites() async {
+    while (_persistQueues.isNotEmpty) {
+      await Future.wait<void>(List<Future<void>>.of(_persistQueues.values));
+    }
   }
 
   void toggleDark() {
@@ -567,7 +596,10 @@ class LxThemeController extends ChangeNotifier {
   void setDark(bool value) {
     if (_isDark == value) return;
     _isDark = value;
-    _persist(storageAdapter?.saveThemeMode(value));
+    _enqueuePersist(
+      _PersistSlot.mode,
+      (adapter) => adapter.saveThemeMode(value),
+    );
     _notify();
   }
 
@@ -661,14 +693,20 @@ class LxThemeController extends ChangeNotifier {
   void setDirection(TextDirection dir) {
     if (_textDirection == dir) return;
     _textDirection = dir;
-    _persist(storageAdapter?.saveTextDirection(dir));
+    _enqueuePersist(
+      _PersistSlot.direction,
+      (adapter) => adapter.saveTextDirection(dir),
+    );
     _notify();
   }
 
   void setDensity(LxDensity value) {
     if (_density == value) return;
     _density = value;
-    _persist(storageAdapter?.saveDensity(value));
+    _enqueuePersist(
+      _PersistSlot.density,
+      (adapter) => adapter.saveDensity(value),
+    );
     _notify();
   }
 

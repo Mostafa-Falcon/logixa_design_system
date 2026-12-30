@@ -269,5 +269,59 @@ void main() {
       controller.importThemeJson(jsonEncode(map));
       expect(controller.designPreset, LxDesignPreset.corporate);
     });
+
+    test(
+      'rapid consecutive writes execute strictly in enqueue order',
+      () async {
+        final adapter = _OrderedWriteAdapter();
+        final controller = LxThemeController(storageAdapter: adapter);
+        addTearDown(controller.dispose);
+
+        controller
+          ..setDark(true)
+          ..setDark(false);
+
+        // Second write must wait behind the blocked first write instead of
+        // overtaking it and getting overwritten by stale completion order.
+        await Future<void>.delayed(Duration.zero);
+        expect(adapter.recordedModes, isEmpty);
+        expect(adapter.startedModes, <bool>[true]);
+
+        adapter.firstWriteGate.complete();
+        await controller.waitForPendingWrites();
+
+        expect(adapter.recordedModes, <bool>[true, false]);
+      },
+    );
   });
+}
+
+class _OrderedWriteAdapter implements LxThemeStorageAdapter {
+  final Completer<void> firstWriteGate = Completer<void>();
+  final List<bool> startedModes = <bool>[];
+  final List<bool> recordedModes = <bool>[];
+
+  @override
+  Future<bool?> loadThemeMode() async => null;
+
+  @override
+  Future<TextDirection?> loadTextDirection() async => null;
+
+  @override
+  Future<LxDensity?> loadDensity() async => null;
+
+  @override
+  Future<void> saveThemeMode(bool isDark) async {
+    startedModes.add(isDark);
+    if (startedModes.length == 1) {
+      await firstWriteGate.future;
+    }
+    recordedModes.add(isDark);
+  }
+
+  @override
+  Future<void> saveTextDirection(TextDirection direction) async {}
+
+  @override
+  Future<void> saveDensity(LxDensity density) async {}
 }
