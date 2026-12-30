@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.4.1 — Performance budget and brand alignment
+
+Patch on the 1.4.0 line. No API changes, no new components.
+
+- **Enterprise table performance budget.** `test/performance_budget_test.dart`
+  builds a 250-row virtualized `LxEnterpriseTable` inside the widget test
+  harness and asserts it renders within the frame budget, so a regression in
+  row virtualization fails CI.
+- **Unified brand header.** README now carries the shared Logixa company
+  block and the identical eight-row ecosystem table used by every Logixa
+  package.
+
 ## 1.4.0 — Quality stabilization
 
 Additive release on the 1.3 line: no new components, no breaking API changes.

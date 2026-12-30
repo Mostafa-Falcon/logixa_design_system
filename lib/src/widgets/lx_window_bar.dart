@@ -131,8 +131,10 @@ class LxWindowBar extends StatelessWidget {
       ],
     );
 
-    return Container(
-      height: height,
+    return Material(
+      type: MaterialType.transparency,
+      child: Container(
+        height: height,
       padding: const EdgeInsets.symmetric(horizontal: 12),
       decoration: BoxDecoration(
         color: background,
@@ -179,7 +181,8 @@ class LxWindowBar extends StatelessWidget {
           if (!_isMacLayout) controls,
         ],
       ),
-    );
+    ),
+  );
   }
 }
 
@@ -299,24 +302,31 @@ class _WinButtonState extends State<_WinButton> {
         ? Colors.white
         : widget.foreground.withValues(alpha: _hovered ? 1 : 0.78);
 
-    return Tooltip(
-      message: widget.tooltip,
-      child: MouseRegion(
-        onEnter: (_) => setState(() => _hovered = true),
-        onExit: (_) => setState(() => _hovered = false),
-        child: GestureDetector(
-          onTap: widget.onTap,
-          child: AnimatedContainer(
-            duration: context.lxMotionDuration(
-              const Duration(milliseconds: 140),
+    // Each adjacent window button needs its own semantics node: Flutter's
+    // Tooltip uses OverlayPortal traversal grafting, and on Windows two
+    // tooltips merging into one node can leave an orphan AXTree child
+    // (flutter/flutter#182444, #197194).
+    return Semantics(
+      container: true,
+      child: Tooltip(
+        message: widget.tooltip,
+        child: MouseRegion(
+          onEnter: (_) => setState(() => _hovered = true),
+          onExit: (_) => setState(() => _hovered = false),
+          child: GestureDetector(
+            onTap: widget.onTap,
+            child: AnimatedContainer(
+              duration: context.lxMotionDuration(
+                const Duration(milliseconds: 140),
+              ),
+              width: 34,
+              height: 28,
+              decoration: BoxDecoration(
+                color: _hovered ? hoverBg : Colors.transparent,
+                borderRadius: BorderRadius.circular(8),
+              ),
+              child: Icon(widget.icon, size: widget.iconSize, color: iconColor),
             ),
-            width: 34,
-            height: 28,
-            decoration: BoxDecoration(
-              color: _hovered ? hoverBg : Colors.transparent,
-              borderRadius: BorderRadius.circular(8),
-            ),
-            child: Icon(widget.icon, size: widget.iconSize, color: iconColor),
           ),
         ),
       ),
@@ -346,30 +356,34 @@ class _MacDotState extends State<_MacDot> {
 
   @override
   Widget build(BuildContext context) {
-    return Tooltip(
-      message: widget.tooltip,
-      child: MouseRegion(
-        onEnter: (_) => setState(() => _hovered = true),
-        onExit: (_) => setState(() => _hovered = false),
-        child: GestureDetector(
-          onTap: widget.onTap,
-          child: Container(
-            width: 13,
-            height: 13,
-            decoration: BoxDecoration(
-              color: widget.color,
-              shape: BoxShape.circle,
-              boxShadow: <BoxShadow>[
-                BoxShadow(
-                  color: Colors.black.withValues(alpha: 0.18),
-                  blurRadius: 2,
-                  offset: const Offset(0, 1),
-                ),
-              ],
+    // Isolate this tooltip's semantics node from its siblings (see _WinButton).
+    return Semantics(
+      container: true,
+      child: Tooltip(
+        message: widget.tooltip,
+        child: MouseRegion(
+          onEnter: (_) => setState(() => _hovered = true),
+          onExit: (_) => setState(() => _hovered = false),
+          child: GestureDetector(
+            onTap: widget.onTap,
+            child: Container(
+              width: 13,
+              height: 13,
+              decoration: BoxDecoration(
+                color: widget.color,
+                shape: BoxShape.circle,
+                boxShadow: <BoxShadow>[
+                  BoxShadow(
+                    color: Colors.black.withValues(alpha: 0.18),
+                    blurRadius: 2,
+                    offset: const Offset(0, 1),
+                  ),
+                ],
+              ),
+              child: _hovered
+                  ? Icon(widget.icon, size: 9, color: Colors.black87)
+                  : null,
             ),
-            child: _hovered
-                ? Icon(widget.icon, size: 9, color: Colors.black87)
-                : null,
           ),
         ),
       ),

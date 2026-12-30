@@ -3,11 +3,13 @@
 > Status reflects the source tree in this development archive. A check mark means
 > the feature exists in code; it does not imply a successful release build.
 
-## Current baseline: Flutter 1.4.0
+## Current baseline: Flutter 1.4.1
 
-`1.4.0` is the quality-stabilization release on the 1.3 line (see
-`doc/RELEASE_STATUS_1.4.0.md`). It closes the P0/P1 gaps from the 1.3.8
-review: theme persistence races/validation, form validator/dirty/async
+`1.4.1` is a patch on the `1.4.0` line (see
+`doc/RELEASE_STATUS_1.4.1.md`); it adds the enterprise-table performance
+budget test and the unified brand README. `1.4.0` is the
+quality-stabilization release on the 1.3 line. It closes the P0/P1 gaps from
+the 1.3.8 review: theme persistence races/validation, form validator/dirty/async
 contracts, overlay/focus policy, keyboard navigation matrix, live
 reduced-motion toggling, shell route matching and enterprise table
 server-side contracts. The 1.0 public API surface is unchanged and the
@@ -21,7 +23,7 @@ snapshot is additive only.
 - [x] Live reduced-motion toggling for pending entrance animations.
 - [x] Route matching helpers for `LxShell`, `LxSidebar` and `LxBottomNavBar`.
 - [x] Enterprise table server contracts (`LxTableDataMode.server`, `LxTableQuery`, error/retry, load-more, cross-page selection, controlled column visibility).
-- [x] Quality gates: format, analyzer, 427 package tests, API snapshot and static release audit.
+- [x] Quality gates: format, analyzer, 428 package tests, API snapshot and static release audit.
 - [ ] Golden coverage for the density and high-contrast axes.
 - [ ] Platform integration tests (TalkBack / VoiceOver / web screen readers).
 - [ ] Performance profiles on low-end Android and web.

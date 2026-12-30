@@ -8,9 +8,17 @@
 [![Logixa Digital Systems](https://img.shields.io/badge/Logixa-Digital%20Systems-111827?logo=github)](https://logixa-ds.vercel.app/)
 <!-- /LOGIXA:BADGES -->
 
+<!-- LOGIXA:COMPANY -->
+Built and maintained by **Logixa Digital Systems** — Lead Architect: Eng. Mostafa Mousa (أبو رحيم / Abu Raheem).
+
+A unified, brand-aware, responsive Flutter design system with optional depth and visual effects — for ERP suites, POS terminals, dashboards and mobile apps.
+
+> [logixa-ds.vercel.app](https://logixa-ds.vercel.app/)  ·  MIT licensed  ·  Dart ^3.13.0  ·  Flutter >=3.47.0
+<!-- /LOGIXA:COMPANY -->
+
 A unified, **brand-aware, responsive Flutter design system with optional depth and visual effects** for desktop, tablet, and mobile applications — ERP suites, POS terminals, chat & support apps, delivery & maps apps, e-commerce stores, and analytics dashboards.
 
-Current snapshot: **`1.4.0`**.
+Current snapshot: **`1.4.1`**.
 
 ---
 
@@ -31,7 +39,7 @@ Current snapshot: **`1.4.0`**.
 
 ```yaml
 dependencies:
-  logixa_design_system: ^1.4.0
+  logixa_design_system: ^1.4.1
 ```
 
 Requires Dart `^3.13.0` and Flutter `>=3.47.0`.
@@ -349,7 +357,7 @@ python scripts/generate_component_api.py  # regenerate catalog/API docs from sou
 
 The package is verified locally: analyzer clean, package tests and example tests green, JavaScript core and React adapter suites green, static release audit green, `dart pub publish --dry-run` with 0 warnings, and a Flutter Web release build succeeding. Twelve golden image baselines cover the RTL/LTR × light/dark matrix for the foundational widget families and are asserted in `test/golden_baseline_test.dart`.
 
-See [Release status](doc/RELEASE_STATUS_1.4.0.md) for the exact per-release test counts and archive size.
+See [Release status](doc/RELEASE_STATUS_1.4.1.md) for the exact per-release test counts and archive size.
 
 Golden baselines are pinned to the font faces bundled under `test/fonts`, so they render identically on every machine. Regenerate them deliberately after an intentional visual change:
 
@@ -363,7 +371,7 @@ Hosted CI (Flutter 3.47/3.50 matrix), the Flutter Web release build and the Next
 
 - [Component catalog](doc/COMPONENT_CATALOG.md) and [generated API reference](doc/COMPONENT_API_REFERENCE.md)
 - [Universal Tokens](doc/UNIVERSAL_TOKENS.md)
-- [Release status](doc/RELEASE_STATUS_1.4.0.md) and [publishing checklist](doc/PUBLISHING.md)
+- [Release status](doc/RELEASE_STATUS_1.4.1.md) and [publishing checklist](doc/PUBLISHING.md)
 - [Compatibility policy](doc/COMPATIBILITY.md)
 - [Accessibility guidance](doc/ACCESSIBILITY.md)
 - [Design-system gap audit](doc/DESIGN_SYSTEM_GAPS.md) and [roadmap](doc/ROADMAP.md)
@@ -379,20 +387,26 @@ so you can mix and match freely without version lock-in.
 
 | Package | Use it for |
 | :--- | :--- |
+| **`logixa_design_system`** (this package) | UI kit, theming and ERP widgets |
 | [`logixa_state`](https://pub.dev/packages/logixa_state) | Signals, BLoC, commands and Arabic i18n |
 | [`logixa_db_sync`](https://pub.dev/packages/logixa_db_sync) | Offline-first SQLite to Supabase sync |
 | [`logixa_math`](https://pub.dev/packages/logixa_math) | ERP, payroll, finance and geodesy math |
 | [`logixa_logger`](https://pub.dev/packages/logixa_logger) | Structured, privacy-redacting telemetry |
+| [`logixa_router`](https://pub.dev/packages/logixa_router) | Typed pure-Dart routing and navigation |
+| [`logixa_cli`](https://pub.dev/packages/logixa_cli) | Developer CLI: diagnostics, compatibility and codegen |
+| [`logixa_ecosystem`](https://pub.dev/packages/logixa_ecosystem) | Integration guide and verification suite |
 
 Integrations are opt-in and live in the host app, not in the libraries:
 bridge `logixa_state` to `logixa_logger` through `LxStateEngine.observer`,
-and feed `logixa_db_sync` (`SyncTelemetry.onEvent` / `SyncConfig.logger`)
-and `logixa_math` (`LxMathTelemetry.onEvent`) into `logixa_logger` with
-`LxTelemetryBridge`. See the [ecosystem guide](https://github.com/Mostafa-Falcon/logixa_ecosystem#readme)
+and feed `logixa_db_sync` (`SyncTelemetry.onEvent` / `SyncConfig.logger`),
+`logixa_math` (`LxMathTelemetry.onEvent`) and `logixa_router`
+(route/guard events) into `logixa_logger` with `LxTelemetryBridge`. See the
+[ecosystem guide](https://github.com/Mostafa-Falcon/logixa_ecosystem#readme)
 for end-to-end wiring, including the `LogPipeline.minLevel` gotcha that
 silently drops `debug` records.
 
 <!-- /LOGIXA:ECOSYSTEM -->
+
 <!-- LOGIXA:FOOTER -->
 ## License & changelog
 
