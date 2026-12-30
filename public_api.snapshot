@@ -401,9 +401,7 @@ fn Directionality
 fn Dismissible
 fn Divider
 fn DragStartDetails
-fn DragTarget
 fn Drawer
-fn DropdownButtonFormField
 fn DropdownMenuItem
 fn Duration
 fn ExcludeSemantics
@@ -414,7 +412,6 @@ fn FittedBox
 fn Flex
 fn Flexible
 fn Focus
-fn FormField
 fn FormatException
 fn FractionallySizedBox
 fn Function
@@ -426,7 +423,6 @@ fn InputChip
 fn IntrinsicHeight
 fn LayoutBuilder
 fn LinearGradient
-fn LongPressDraggable
 fn LxActionMenu
 fn LxActionMenuItem
 fn LxActivityFeed
@@ -708,7 +704,6 @@ fn MediaQuery
 fn MouseRegion
 fn NetworkImage
 fn NeverScrollableScrollPhysics
-fn NotificationListener
 fn Offset
 fn Opacity
 fn OutlinedButton
@@ -724,7 +719,6 @@ fn RepaintBoundary
 fn Row
 fn SafeArea
 fn ScaleTransition
-fn SegmentedButton
 fn Semantics
 fn ShaderMask
 fn SimpleDialogOption
@@ -750,9 +744,7 @@ fn TextStyle
 fn TextTheme
 fn Tooltip
 fn Transform
-fn TweenAnimationBuilder
 fn UnderlineInputBorder
-fn ValueListenableBuilder
 fn WidgetSpan
 fn Wrap
 fn alexandria
@@ -812,7 +804,6 @@ fn formatSessionActivity
 fn fromWidth
 fn getClip
 fn getError
-fn getValue
 fn greaterThan
 fn greaterThanOrEqual
 fn ibmPlexSansArabic
@@ -861,7 +852,6 @@ fn lxMotionDuration
 fn lxRouteMatches
 fn lxTableBodyHeight
 fn lxTableResolveViewportHeight
-fn lxTrace
 fn lxTraceAsync
 fn markNeedsBuild
 fn matchLxRouteEntry
@@ -900,9 +890,7 @@ fn ratio
 fn rawAt
 fn readBool
 fn readDouble
-fn readEnum
 fn refresh
-fn registerField
 fn remove
 fn requiredColor
 fn reset
@@ -950,7 +938,6 @@ fn setValue
 fn shouldReclip
 fn shouldRepaint
 fn show
-fn showDialog
 fn showLxAdaptiveSheet
 fn showLxColorPickerDialog
 fn showLxCommandPalette
@@ -962,7 +949,6 @@ fn showLxPromptDialog
 fn showLxScreenshotShareSheet
 fn showLxTimePicker
 fn showLxToast
-fn showModalBottomSheet
 fn slot
 fn spec
 fn stabilityOf
@@ -999,7 +985,6 @@ fn updateShouldNotify
 fn validate
 fn validateAsync
 fn validateField
-fn value
 fn visit
 fn walk
 fn warning
