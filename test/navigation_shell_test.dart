@@ -1,3 +1,4 @@
+import 'package:flutter/gestures.dart' show PointerDeviceKind;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -335,6 +336,126 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(chosenAction, 'profile');
+    },
+  );
+
+  testWidgets('LxShell showSidebarUserCard toggles the sidebar profile card', (
+    WidgetTester tester,
+  ) async {
+    tester.view.physicalSize = const Size(1280, 800);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+
+    Widget buildShell({required bool showSidebarUserCard}) {
+      return MaterialApp(
+        theme: LxTheme.build(LxTokens.fallback.copyWith(useGoogleFonts: false)),
+        home: LxShell(
+          location: '/home',
+          entries: entries,
+          groups: const <String>['عام', 'العمليات'],
+          brandTitle: 'Logixa',
+          brandSubtitle: 'ERP',
+          userLabel: 'Mostafa',
+          userRole: 'مدير النظام',
+          showSidebarUserCard: showSidebarUserCard,
+          onNavigate: (String _) {},
+          child: const Text('محتوى'),
+        ),
+      );
+    }
+
+    // Default behaviour keeps the profile card visible in the sidebar.
+    await tester.pumpWidget(buildShell(showSidebarUserCard: true));
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(
+      find.descendant(
+        of: find.byType(LxSidebar),
+        matching: find.text('Mostafa'),
+      ),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(
+        of: find.byType(LxSidebar),
+        matching: find.text('مدير النظام'),
+      ),
+      findsOneWidget,
+    );
+
+    // Opting out hides the card entirely while keeping the navbar avatar.
+    await tester.pumpWidget(buildShell(showSidebarUserCard: false));
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(
+      find.descendant(
+        of: find.byType(LxSidebar),
+        matching: find.text('Mostafa'),
+      ),
+      findsNothing,
+    );
+    expect(
+      find.descendant(
+        of: find.byType(LxSidebar),
+        matching: find.text('مدير النظام'),
+      ),
+      findsNothing,
+    );
+  });
+
+  testWidgets(
+    'LxSidebar hover-expand never overflows while the width animates',
+    (WidgetTester tester) async {
+      tester.view.physicalSize = const Size(1280, 800);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.resetPhysicalSize);
+
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: LxTheme.build(
+            LxTokens.fallback.copyWith(useGoogleFonts: false),
+          ),
+          home: Scaffold(
+            body: Row(
+              children: <Widget>[
+                LxSidebar(
+                  activeRoute: '/home',
+                  entries: entries,
+                  groups: const <String>['عام', 'العمليات'],
+                  collapsed: true,
+                  expandOnHover: true,
+                  userName: 'Mostafa',
+                  userRole: 'مدير النظام',
+                  onNavigate: (String _) {},
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+      await tester.pump(const Duration(milliseconds: 300));
+
+      // A mouse pointer is required to trigger the MouseRegion hover handler;
+      // a plain touch gesture never enters the region.
+      final pointer = await tester.createGesture(kind: PointerDeviceKind.mouse);
+      await pointer.addPointer(location: Offset.zero);
+      addTearDown(pointer.removePointer);
+      await pointer.moveTo(tester.getCenter(find.byType(LxSidebar)));
+      await tester.pump();
+
+      // The width animates from the collapsed size (82) up to the expanded size
+      // (264). Mid-flight the content must fall back to the icon rail instead
+      // of overflowing the row that still has the collapsed width available.
+      for (var i = 0; i < 8; i++) {
+        await tester.pump(const Duration(milliseconds: 30));
+        expect(tester.takeException(), isNull);
+      }
+
+      // Leaving the region collapses it back without overflowing either.
+      await pointer.moveTo(const Offset(1000, 400));
+      await tester.pump();
+      for (var i = 0; i < 8; i++) {
+        await tester.pump(const Duration(milliseconds: 30));
+        expect(tester.takeException(), isNull);
+      }
     },
   );
 }

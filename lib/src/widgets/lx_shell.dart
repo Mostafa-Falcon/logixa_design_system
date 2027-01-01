@@ -35,6 +35,7 @@ class LxShell extends StatefulWidget {
     this.userImageProvider,
     this.onUserTap,
     this.showNavbarAvatar = true,
+    this.showSidebarUserCard = true,
     this.userMenuItems = const <LxActionMenuItem<String>>[],
     this.onUserMenuSelected,
     this.userMenuHeader,
@@ -79,6 +80,7 @@ class LxShell extends StatefulWidget {
   final ImageProvider<Object>? userImageProvider;
   final VoidCallback? onUserTap;
   final bool showNavbarAvatar;
+  final bool showSidebarUserCard;
   final List<LxActionMenuItem<String>> userMenuItems;
   final ValueChanged<String>? onUserMenuSelected;
   final Widget? userMenuHeader;
@@ -276,8 +278,8 @@ class _LxShellState extends State<LxShell> {
                     }),
               searchable: widget.searchableSidebar,
               style: widget.sidebarStyle,
-              userName: widget.userLabel,
-              userRole: widget.userRole,
+              userName: widget.showSidebarUserCard ? widget.userLabel : '',
+              userRole: widget.showSidebarUserCard ? widget.userRole : null,
               onUserTap: widget.onUserTap,
               onLogout: widget.onLogout,
               logoutLabel: widget.logoutLabel,

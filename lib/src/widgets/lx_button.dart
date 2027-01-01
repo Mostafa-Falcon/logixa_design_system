@@ -168,7 +168,7 @@ class _LxButtonState extends State<LxButton> {
                 boxShadow: shadows,
               ),
               padding: EdgeInsets.symmetric(horizontal: horizontalPad),
-              alignment: Alignment.center,
+              alignment: widget.expanded ? Alignment.center : null,
               child: widget.loading
                   ? SizedBox(
                       width: iconSize,

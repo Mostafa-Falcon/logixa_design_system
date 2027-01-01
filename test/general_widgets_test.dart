@@ -151,7 +151,50 @@ void main() {
       expect(loadedMore, isTrue);
     },
   );
+
+  testWidgets(
+    'LxButton only stretches to full width when expanded is enabled',
+    (WidgetTester tester) async {
+      await tester.pumpWidget(
+        _wrap(
+          const Center(
+            child: SizedBox(
+              width: 800,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: <Widget>[
+                  LxButton(label: 'Short', onPressed: _noop),
+                  LxButton(label: 'Wide', expanded: true, onPressed: _noop),
+                ],
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pump();
+
+      final shortButton = tester.getSize(
+        find.ancestor(
+          of: find.text('Short'),
+          matching: find.byType(AnimatedContainer),
+        ),
+      );
+      final wideButton = tester.getSize(
+        find.ancestor(
+          of: find.text('Wide'),
+          matching: find.byType(AnimatedContainer),
+        ),
+      );
+
+      // A regular button hugs its label instead of inheriting the full width
+      // of its parent, while the expanded variant fills the available space.
+      expect(shortButton.width, lessThan(400));
+      expect(wideButton.width, 800);
+    },
+  );
 }
+
+void _noop() {}
 
 Widget _buildRow(BuildContext context, String item, int index) =>
     ListTile(title: Text(item));

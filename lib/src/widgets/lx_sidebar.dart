@@ -189,343 +189,392 @@ class _LxSidebarState extends State<LxSidebar> {
               ? tokens.windowShadows
               : const <BoxShadow>[],
         ),
-        child: Column(
-          children: <Widget>[
-            _SidebarHeader(
-              widget: widget,
-              tokens: tokens,
-              isCollapsed: effectivelyCollapsed,
-              isBrandDark: isBrandDark,
-              isAccordion: isAccordion,
-              allAccordionsOpen:
-                  _openAccordionGroups.length >= effectiveGroups.length,
-              onToggleAllAccordions: _toggleAllAccordions,
-              primaryTextColor: primaryTextColor,
-            ),
-            if (widget.headerSlot != null && !effectivelyCollapsed)
-              Padding(
-                padding: const EdgeInsets.fromLTRB(12, 0, 12, 10),
-                child: widget.headerSlot,
-              ),
-            if (widget.searchable && !effectivelyCollapsed)
-              Padding(
-                padding: const EdgeInsets.fromLTRB(12, 0, 12, 10),
-                child: Container(
-                  height: 38,
-                  decoration: BoxDecoration(
-                    color: isBrandDark
-                        ? Colors.white.withValues(alpha: 0.08)
-                        : palette.surface,
-                    borderRadius: BorderRadius.circular(12),
-                    border: Border.all(
-                      color: isBrandDark
-                          ? Colors.white.withValues(alpha: 0.14)
-                          : palette.border,
-                    ),
-                    boxShadow: !isBrandDark && tokens.enable3D
-                        ? tokens.pressedShadows
-                        : null,
+        child: ClipRect(
+          child: LayoutBuilder(
+            builder: (BuildContext context, BoxConstraints constraints) {
+              // Wait until the animated sidebar width has enough room for the
+              // expanded row layout before switching away from the icon rail,
+              // preventing transient RenderFlex overflows during expand/collapse.
+              final renderCollapsed =
+                  effectivelyCollapsed || constraints.maxWidth < 190;
+              return Column(
+                children: <Widget>[
+                  _SidebarHeader(
+                    widget: widget,
+                    tokens: tokens,
+                    isCollapsed: renderCollapsed,
+                    isBrandDark: isBrandDark,
+                    isAccordion: isAccordion,
+                    allAccordionsOpen:
+                        _openAccordionGroups.length >= effectiveGroups.length,
+                    onToggleAllAccordions: _toggleAllAccordions,
+                    primaryTextColor: primaryTextColor,
                   ),
-                  child: TextField(
-                    onChanged: (String v) => setState(() => _query = v),
-                    style: tokens.body.copyWith(
-                      color: primaryTextColor,
-                      fontSize: 13,
+                  if (widget.headerSlot != null && !renderCollapsed)
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(12, 0, 12, 10),
+                      child: widget.headerSlot,
                     ),
-                    decoration: InputDecoration(
-                      hintText: widget.searchHint,
-                      hintStyle: tokens.caption.copyWith(color: mutedTextColor),
-                      prefixIcon: ExcludeSemantics(
-                        child: Icon(
-                          Icons.search_rounded,
-                          size: 17,
-                          color: mutedTextColor,
-                        ),
-                      ),
-                      border: InputBorder.none,
-                      enabledBorder: InputBorder.none,
-                      focusedBorder: InputBorder.none,
-                      filled: false,
-                      contentPadding: const EdgeInsets.symmetric(vertical: 9),
-                    ),
-                  ),
-                ),
-              ),
-            if (!isAccordion)
-              Divider(
-                color: dividerColor,
-                height: 1,
-                indent: 16,
-                endIndent: 16,
-              ),
-            Expanded(
-              child: ListView.builder(
-                padding: EdgeInsets.fromLTRB(10, isAccordion ? 4 : 12, 10, 10),
-                itemCount: effectiveGroups.length,
-                itemBuilder: (BuildContext context, int index) {
-                  final group = effectiveGroups[index];
-                  final items = filteredEntries
-                      .where((LxNavEntry item) => item.group == group)
-                      .toList();
-                  if (items.isEmpty) return const SizedBox.shrink();
-
-                  if (isAccordion &&
-                      !effectivelyCollapsed &&
-                      group.isNotEmpty) {
-                    final groupHasActive = items.any(_isRouteActive);
-                    final isGroupOpen =
-                        _openAccordionGroups.contains(group) ||
-                        normalizedQuery.isNotEmpty;
-                    final groupIcon =
-                        widget.groupIcons[group] ??
-                        items.first.groupIcon ??
-                        items.first.icon;
-
-                    return _AccordionGroupCard(
-                      title: group,
-                      icon: groupIcon,
-                      isOpen: isGroupOpen,
-                      hasActiveChild: groupHasActive,
-                      tokens: tokens,
-                      onToggle: () => setState(() {
-                        if (_openAccordionGroups.contains(group)) {
-                          _openAccordionGroups.remove(group);
-                        } else {
-                          _openAccordionGroups.add(group);
-                        }
-                      }),
-                      children: <Widget>[
-                        for (final item in items)
-                          _SidebarNavTile(
-                            entry: item,
-                            active: _isRouteActive(item),
-                            collapsed: false,
-                            isBrandDark: false,
-                            accordionStyle: true,
-                            tokens: tokens,
-                            onTap: () => widget.onNavigate(item.route),
-                          ),
-                      ],
-                    );
-                  }
-
-                  return Column(
-                    crossAxisAlignment: effectivelyCollapsed
-                        ? CrossAxisAlignment.center
-                        : CrossAxisAlignment.start,
-                    children: <Widget>[
-                      if (group.isNotEmpty && !effectivelyCollapsed)
-                        Padding(
-                          padding: const EdgeInsets.fromLTRB(12, 10, 12, 6),
-                          child: Text(
-                            group,
-                            style: tokens.caption.copyWith(
-                              color: mutedTextColor,
-                              fontSize: 11,
-                              fontWeight: FontWeight.w700,
-                            ),
-                          ),
-                        )
-                      else if (index > 0 && effectivelyCollapsed)
-                        Padding(
-                          padding: const EdgeInsets.symmetric(vertical: 6),
-                          child: Divider(
-                            color: dividerColor,
-                            indent: 14,
-                            endIndent: 14,
-                          ),
-                        ),
-                      for (final item in items) ...<Widget>[
-                        _SidebarNavTile(
-                          entry: item,
-                          active: _isRouteActive(item),
-                          collapsed: effectivelyCollapsed,
-                          isBrandDark: isBrandDark,
-                          expandedSubmenu:
-                              _expandedSubmenus.contains(item.route) ||
-                              item.children.any(_isRouteActive),
-                          tokens: tokens,
-                          onTap: () {
-                            if (item.children.isNotEmpty &&
-                                !effectivelyCollapsed) {
-                              setState(() {
-                                if (_expandedSubmenus.contains(item.route)) {
-                                  _expandedSubmenus.remove(item.route);
-                                } else {
-                                  _expandedSubmenus.add(item.route);
-                                }
-                              });
-                            } else {
-                              widget.onNavigate(item.route);
-                            }
-                          },
-                        ),
-                        if (item.children.isNotEmpty &&
-                            !effectivelyCollapsed &&
-                            (_expandedSubmenus.contains(item.route) ||
-                                item.children.any(_isRouteActive) ||
-                                normalizedQuery.isNotEmpty))
-                          Padding(
-                            padding: const EdgeInsetsDirectional.only(
-                              start: 18,
-                              top: 2,
-                              bottom: 4,
-                            ),
-                            child: Column(
-                              children: <Widget>[
-                                for (final child in item.children)
-                                  _SidebarNavTile(
-                                    entry: child,
-                                    active: _isRouteActive(child),
-                                    collapsed: false,
-                                    isBrandDark: isBrandDark,
-                                    compactChild: true,
-                                    tokens: tokens,
-                                    onTap: () => widget.onNavigate(child.route),
-                                  ),
-                              ],
-                            ),
-                          ),
-                      ],
-                    ],
-                  );
-                },
-              ),
-            ),
-            if (widget.footerSlot != null && !effectivelyCollapsed)
-              Padding(
-                padding: const EdgeInsets.fromLTRB(12, 4, 12, 8),
-                child: widget.footerSlot,
-              ),
-            if (widget.userName.isNotEmpty && !effectivelyCollapsed)
-              Padding(
-                padding: const EdgeInsets.fromLTRB(12, 4, 12, 8),
-                // Profile card: one button whose name combines user and role.
-                child: Semantics(
-                  button: widget.onUserTap != null,
-                  label: widget.userRole != null
-                      ? '${widget.userName}, ${widget.userRole}'
-                      : widget.userName,
-                  child: ExcludeSemantics(
-                    child: InkWell(
-                      onTap: widget.onUserTap,
-                      borderRadius: BorderRadius.circular(14),
+                  if (widget.searchable && !renderCollapsed)
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(12, 0, 12, 8),
                       child: Container(
-                        padding: const EdgeInsets.all(10),
+                        height: 36,
                         decoration: BoxDecoration(
                           color: isBrandDark
                               ? Colors.white.withValues(alpha: 0.08)
                               : palette.surface,
-                          borderRadius: BorderRadius.circular(14),
-                          border: Border.all(color: dividerColor),
+                          borderRadius: BorderRadius.circular(10),
+                          border: Border.all(
+                            color: isBrandDark
+                                ? Colors.white.withValues(alpha: 0.14)
+                                : palette.border,
+                          ),
                           boxShadow: !isBrandDark && tokens.enable3D
-                              ? tokens.cardShadows
+                              ? tokens.pressedShadows
                               : null,
                         ),
-                        child: Row(
-                          children: <Widget>[
-                            LxAvatar(
-                              name: widget.userName,
-                              size: 38,
-                              showOnlineDot: true,
+                        child: TextField(
+                          onChanged: (String v) => setState(() => _query = v),
+                          style: tokens.body.copyWith(
+                            color: primaryTextColor,
+                            fontSize: 12.5,
+                          ),
+                          decoration: InputDecoration(
+                            hintText: widget.searchHint,
+                            hintStyle: tokens.caption.copyWith(
+                              color: mutedTextColor,
+                              fontSize: 11.5,
                             ),
-                            const SizedBox(width: 10),
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: <Widget>[
-                                  Text(
-                                    widget.userName,
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: tokens.label.copyWith(
-                                      color: primaryTextColor,
-                                      fontSize: 13,
-                                    ),
-                                  ),
-                                  if (widget.userRole != null)
+                            prefixIcon: ExcludeSemantics(
+                              child: Icon(
+                                Icons.search_rounded,
+                                size: 16,
+                                color: mutedTextColor,
+                              ),
+                            ),
+                            border: InputBorder.none,
+                            enabledBorder: InputBorder.none,
+                            focusedBorder: InputBorder.none,
+                            filled: false,
+                            contentPadding: const EdgeInsets.symmetric(
+                              vertical: 8,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  if (!isAccordion)
+                    Divider(
+                      color: dividerColor,
+                      height: 1,
+                      indent: 14,
+                      endIndent: 14,
+                    ),
+                  Expanded(
+                    child: ListView.builder(
+                      padding: EdgeInsets.fromLTRB(
+                        10,
+                        isAccordion ? 4 : 8,
+                        10,
+                        10,
+                      ),
+                      itemCount: effectiveGroups.length,
+                      itemBuilder: (BuildContext context, int index) {
+                        final group = effectiveGroups[index];
+                        final items = filteredEntries
+                            .where((LxNavEntry item) => item.group == group)
+                            .toList();
+                        if (items.isEmpty) return const SizedBox.shrink();
+
+                        if (isAccordion &&
+                            !renderCollapsed &&
+                            group.isNotEmpty) {
+                          final groupHasActive = items.any(_isRouteActive);
+                          final isGroupOpen =
+                              _openAccordionGroups.contains(group) ||
+                              normalizedQuery.isNotEmpty;
+                          final groupIcon =
+                              widget.groupIcons[group] ??
+                              items.first.groupIcon ??
+                              items.first.icon;
+
+                          return _AccordionGroupCard(
+                            title: group,
+                            icon: groupIcon,
+                            isOpen: isGroupOpen,
+                            hasActiveChild: groupHasActive,
+                            tokens: tokens,
+                            onToggle: () => setState(() {
+                              if (_openAccordionGroups.contains(group)) {
+                                _openAccordionGroups.remove(group);
+                              } else {
+                                _openAccordionGroups.add(group);
+                              }
+                            }),
+                            children: <Widget>[
+                              for (final item in items)
+                                _SidebarNavTile(
+                                  entry: item,
+                                  active: _isRouteActive(item),
+                                  collapsed: false,
+                                  isBrandDark: false,
+                                  accordionStyle: true,
+                                  tokens: tokens,
+                                  onTap: () => widget.onNavigate(item.route),
+                                ),
+                            ],
+                          );
+                        }
+
+                        return Column(
+                          crossAxisAlignment: renderCollapsed
+                              ? CrossAxisAlignment.center
+                              : CrossAxisAlignment.start,
+                          children: <Widget>[
+                            if (group.isNotEmpty && !renderCollapsed)
+                              Padding(
+                                padding: const EdgeInsets.fromLTRB(
+                                  10,
+                                  7,
+                                  10,
+                                  3,
+                                ),
+                                child: Row(
+                                  children: <Widget>[
                                     Text(
-                                      widget.userRole!,
-                                      maxLines: 1,
-                                      overflow: TextOverflow.ellipsis,
+                                      group,
                                       style: tokens.caption.copyWith(
-                                        color: mutedTextColor,
-                                        fontSize: 11,
+                                        color: isBrandDark
+                                            ? palette.accent.withValues(
+                                                alpha: 0.78,
+                                              )
+                                            : mutedTextColor,
+                                        fontSize: 10.5,
+                                        fontWeight: FontWeight.w700,
                                       ),
                                     ),
+                                    const SizedBox(width: 8),
+                                    Expanded(
+                                      child: Divider(
+                                        color: dividerColor.withValues(
+                                          alpha: 0.6,
+                                        ),
+                                        height: 1,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              )
+                            else if (index > 0 && renderCollapsed)
+                              Padding(
+                                padding: const EdgeInsets.symmetric(
+                                  vertical: 6,
+                                ),
+                                child: Divider(
+                                  color: dividerColor,
+                                  indent: 14,
+                                  endIndent: 14,
+                                ),
+                              ),
+                            for (final item in items) ...<Widget>[
+                              _SidebarNavTile(
+                                entry: item,
+                                active: _isRouteActive(item),
+                                collapsed: renderCollapsed,
+                                isBrandDark: isBrandDark,
+                                expandedSubmenu:
+                                    _expandedSubmenus.contains(item.route) ||
+                                    item.children.any(_isRouteActive),
+                                tokens: tokens,
+                                onTap: () {
+                                  if (item.children.isNotEmpty &&
+                                      !renderCollapsed) {
+                                    setState(() {
+                                      if (_expandedSubmenus.contains(
+                                        item.route,
+                                      )) {
+                                        _expandedSubmenus.remove(item.route);
+                                      } else {
+                                        _expandedSubmenus.add(item.route);
+                                      }
+                                    });
+                                  } else {
+                                    widget.onNavigate(item.route);
+                                  }
+                                },
+                              ),
+                              if (item.children.isNotEmpty &&
+                                  !renderCollapsed &&
+                                  (_expandedSubmenus.contains(item.route) ||
+                                      item.children.any(_isRouteActive) ||
+                                      normalizedQuery.isNotEmpty))
+                                Padding(
+                                  padding: const EdgeInsetsDirectional.only(
+                                    start: 18,
+                                    top: 2,
+                                    bottom: 4,
+                                  ),
+                                  child: Column(
+                                    children: <Widget>[
+                                      for (final child in item.children)
+                                        _SidebarNavTile(
+                                          entry: child,
+                                          active: _isRouteActive(child),
+                                          collapsed: false,
+                                          isBrandDark: isBrandDark,
+                                          compactChild: true,
+                                          tokens: tokens,
+                                          onTap: () =>
+                                              widget.onNavigate(child.route),
+                                        ),
+                                    ],
+                                  ),
+                                ),
+                            ],
+                          ],
+                        );
+                      },
+                    ),
+                  ),
+                  if (widget.footerSlot != null && !renderCollapsed)
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(12, 4, 12, 8),
+                      child: widget.footerSlot,
+                    ),
+                  if (widget.userName.isNotEmpty && !renderCollapsed)
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(12, 4, 12, 8),
+                      // Profile card: one button whose name combines user and role.
+                      child: Semantics(
+                        button: widget.onUserTap != null,
+                        label: widget.userRole != null
+                            ? '${widget.userName}, ${widget.userRole}'
+                            : widget.userName,
+                        child: ExcludeSemantics(
+                          child: InkWell(
+                            onTap: widget.onUserTap,
+                            borderRadius: BorderRadius.circular(14),
+                            child: Container(
+                              padding: const EdgeInsets.all(10),
+                              decoration: BoxDecoration(
+                                color: isBrandDark
+                                    ? Colors.white.withValues(alpha: 0.08)
+                                    : palette.surface,
+                                borderRadius: BorderRadius.circular(14),
+                                border: Border.all(color: dividerColor),
+                                boxShadow: !isBrandDark && tokens.enable3D
+                                    ? tokens.cardShadows
+                                    : null,
+                              ),
+                              child: Row(
+                                children: <Widget>[
+                                  LxAvatar(
+                                    name: widget.userName,
+                                    size: 38,
+                                    showOnlineDot: true,
+                                  ),
+                                  const SizedBox(width: 10),
+                                  Expanded(
+                                    child: Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      children: <Widget>[
+                                        Text(
+                                          widget.userName,
+                                          maxLines: 1,
+                                          overflow: TextOverflow.ellipsis,
+                                          style: tokens.label.copyWith(
+                                            color: primaryTextColor,
+                                            fontSize: 13,
+                                          ),
+                                        ),
+                                        if (widget.userRole != null)
+                                          Text(
+                                            widget.userRole!,
+                                            maxLines: 1,
+                                            overflow: TextOverflow.ellipsis,
+                                            style: tokens.caption.copyWith(
+                                              color: mutedTextColor,
+                                              fontSize: 11,
+                                            ),
+                                          ),
+                                      ],
+                                    ),
+                                  ),
                                 ],
                               ),
                             ),
-                          ],
+                          ),
                         ),
                       ),
                     ),
-                  ),
-                ),
-              ),
-            if (widget.onLogout != null)
-              Padding(
-                padding: const EdgeInsets.fromLTRB(12, 4, 12, 14),
-                child: Tooltip(
-                  message: effectivelyCollapsed ? widget.logoutLabel : '',
-                  child: SizedBox(
-                    width: double.infinity,
-                    height: 42,
-                    child: OutlinedButton(
-                      onPressed: widget.onLogout,
-                      style: OutlinedButton.styleFrom(
-                        backgroundColor: isAccordion
-                            ? palette.danger.withValues(alpha: 0.06)
-                            : null,
-                        foregroundColor: isAccordion
-                            ? palette.danger
-                            : primaryTextColor,
-                        padding: EdgeInsets.symmetric(
-                          horizontal: effectivelyCollapsed ? 0 : 12,
-                        ),
-                        side: BorderSide(
-                          color: isAccordion
-                              ? palette.danger.withValues(alpha: 0.28)
-                              : dividerColor,
-                        ),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(12),
-                        ),
-                      ),
-                      child: effectivelyCollapsed
-                          ? Icon(
-                              Icons.logout_rounded,
-                              size: 18,
-                              color: isAccordion
+                  if (widget.onLogout != null)
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(12, 4, 12, 14),
+                      child: Tooltip(
+                        message: renderCollapsed ? widget.logoutLabel : '',
+                        child: SizedBox(
+                          width: double.infinity,
+                          height: 42,
+                          child: OutlinedButton(
+                            onPressed: widget.onLogout,
+                            style: OutlinedButton.styleFrom(
+                              backgroundColor: isAccordion
+                                  ? palette.danger.withValues(alpha: 0.06)
+                                  : null,
+                              foregroundColor: isAccordion
                                   ? palette.danger
                                   : primaryTextColor,
-                            )
-                          : Row(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              children: <Widget>[
-                                Icon(
-                                  Icons.logout_rounded,
-                                  size: 17,
-                                  color: isAccordion
-                                      ? palette.danger
-                                      : primaryTextColor,
-                                ),
-                                const SizedBox(width: 8),
-                                Text(
-                                  widget.logoutLabel,
-                                  style: tokens.label.copyWith(
+                              padding: EdgeInsets.symmetric(
+                                horizontal: renderCollapsed ? 0 : 12,
+                              ),
+                              side: BorderSide(
+                                color: isAccordion
+                                    ? palette.danger.withValues(alpha: 0.28)
+                                    : dividerColor,
+                              ),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(12),
+                              ),
+                            ),
+                            child: renderCollapsed
+                                ? Icon(
+                                    Icons.logout_rounded,
+                                    size: 18,
                                     color: isAccordion
                                         ? palette.danger
                                         : primaryTextColor,
+                                  )
+                                : Row(
+                                    mainAxisAlignment: MainAxisAlignment.center,
+                                    children: <Widget>[
+                                      Icon(
+                                        Icons.logout_rounded,
+                                        size: 17,
+                                        color: isAccordion
+                                            ? palette.danger
+                                            : primaryTextColor,
+                                      ),
+                                      const SizedBox(width: 8),
+                                      Text(
+                                        widget.logoutLabel,
+                                        style: tokens.label.copyWith(
+                                          color: isAccordion
+                                              ? palette.danger
+                                              : primaryTextColor,
+                                        ),
+                                      ),
+                                    ],
                                   ),
-                                ),
-                              ],
-                            ),
+                          ),
+                        ),
+                      ),
                     ),
-                  ),
-                ),
-              ),
-          ],
+                ],
+              );
+            },
+          ),
         ),
       ),
     );
@@ -636,20 +685,60 @@ class _SidebarHeader extends StatelessWidget {
     return Padding(
       padding: EdgeInsets.fromLTRB(
         12,
-        isCollapsed ? 16 : 20,
+        isCollapsed ? 12 : 12,
         12,
-        isCollapsed ? 14 : 16,
+        isCollapsed ? 10 : 10,
       ),
-      child: Column(
-        children: <Widget>[
-          if ((widget.collapsible && widget.onToggleCollapse != null) ||
-              widget.onTogglePin != null)
-            Row(
-              mainAxisAlignment: isCollapsed
-                  ? MainAxisAlignment.center
-                  : MainAxisAlignment.end,
+      child: isCollapsed
+          ? Column(
               children: <Widget>[
-                if (!isCollapsed && widget.onTogglePin != null) ...<Widget>[
+                if (widget.collapsible && widget.onToggleCollapse != null)
+                  _HeaderIconPill(
+                    icon: Icons.menu_open_rounded,
+                    tooltip: 'توسيع القائمة',
+                    dark: isBrandDark,
+                    onTap: widget.onToggleCollapse!,
+                  ),
+                const SizedBox(height: 10),
+                logo,
+              ],
+            )
+          : Row(
+              children: <Widget>[
+                logo,
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: <Widget>[
+                      if (widget.brandTitle.isNotEmpty)
+                        Text(
+                          widget.brandTitle,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: tokens.heading.copyWith(
+                            color: primaryTextColor,
+                            fontSize: 14.5,
+                            fontWeight: FontWeight.w800,
+                          ),
+                        ),
+                      if (widget.brandSubtitle.isNotEmpty)
+                        Text(
+                          widget.brandSubtitle,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: tokens.caption.copyWith(
+                            fontSize: 10.5,
+                            color: isBrandDark
+                                ? palette.accent.withValues(alpha: 0.9)
+                                : palette.textMuted,
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
+                if (widget.onTogglePin != null) ...<Widget>[
+                  const SizedBox(width: 4),
                   _HeaderIconPill(
                     icon: widget.pinned
                         ? Icons.push_pin_rounded
@@ -658,51 +747,19 @@ class _SidebarHeader extends StatelessWidget {
                     dark: isBrandDark,
                     onTap: widget.onTogglePin!,
                   ),
-                  const SizedBox(width: 6),
                 ],
-                if (widget.collapsible && widget.onToggleCollapse != null)
+                if (widget.collapsible &&
+                    widget.onToggleCollapse != null) ...<Widget>[
+                  const SizedBox(width: 4),
                   _HeaderIconPill(
-                    icon: isCollapsed
-                        ? Icons.menu_open_rounded
-                        : Icons.keyboard_double_arrow_right_rounded,
-                    tooltip: isCollapsed ? 'توسيع القائمة' : 'طي القائمة',
+                    icon: Icons.keyboard_double_arrow_right_rounded,
+                    tooltip: 'طي القائمة',
                     dark: isBrandDark,
                     onTap: widget.onToggleCollapse!,
                   ),
+                ],
               ],
             ),
-          if (widget.collapsible && widget.onToggleCollapse != null)
-            const SizedBox(height: 8),
-          logo,
-          if (!isCollapsed && widget.brandTitle.isNotEmpty) ...<Widget>[
-            const SizedBox(height: 10),
-            Text(
-              widget.brandTitle,
-              textAlign: TextAlign.center,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: tokens.heading.copyWith(
-                color: primaryTextColor,
-                fontSize: 17,
-              ),
-            ),
-          ],
-          if (!isCollapsed && widget.brandSubtitle.isNotEmpty) ...<Widget>[
-            const SizedBox(height: 2),
-            Text(
-              widget.brandSubtitle,
-              textAlign: TextAlign.center,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: tokens.caption.copyWith(
-                color: isBrandDark
-                    ? palette.accent.withValues(alpha: 0.9)
-                    : palette.textMuted,
-              ),
-            ),
-          ],
-        ],
-      ),
     );
   }
 }
@@ -993,14 +1050,9 @@ class _SidebarNavTileState extends State<_SidebarNavTile> {
         child: AnimatedContainer(
           duration: context.lxMotionDuration(widget.tokens.motionDuration),
           curve: widget.tokens.motionCurve,
-          height: widget.compactChild ? 38 : 42,
+          height: widget.compactChild ? 34 : 37,
           padding: EdgeInsets.symmetric(horizontal: widget.collapsed ? 0 : 10),
           decoration: decoration,
-          transform: Matrix4.translationValues(
-            0,
-            _hovered && !selected && widget.tokens.enable3D ? -1 : 0,
-            0,
-          ),
           child: widget.collapsed
               ? Center(
                   child: Stack(
@@ -1127,7 +1179,7 @@ class _SidebarNavTileState extends State<_SidebarNavTile> {
       label: semanticLabel,
       child: ExcludeSemantics(
         child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 2),
+          padding: const EdgeInsets.symmetric(vertical: 1.5),
           child: widget.collapsed
               ? Tooltip(
                   message: widget.entry.tooltip ?? widget.entry.label,

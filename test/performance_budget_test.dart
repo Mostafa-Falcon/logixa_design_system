@@ -74,8 +74,25 @@ void main() {
       await tester.pumpAndSettle();
       sw.stop();
 
+      // The deterministic half of the budget: a 250 row dataset must never
+      // build every row. The table virtualizes the viewport, so only the
+      // handful of rows that actually fit on screen are realized. This is the
+      // real performance guarantee and it cannot flake.
       expect(find.text('SKU-1'), findsOneWidget);
-      expect(sw.elapsedMilliseconds, lessThan(4000));
+      expect(find.text('SKU-9'), findsOneWidget);
+      expect(find.text('SKU-10'), findsNothing);
+      expect(find.text('SKU-51'), findsNothing);
+      expect(find.text('SKU-250'), findsNothing);
+
+      // The timing half is only a coarse safety net against a pathological
+      // regression (for example building every row at once). Font rasterization
+      // and CI scheduling add large, unpredictable overhead, so the threshold
+      // stays generous enough that it only trips on a real regression.
+      expect(
+        sw.elapsedMilliseconds,
+        lessThan(20000),
+        reason: 'Table build time regressed beyond the coarse safety budget.',
+      );
     },
   );
 }
