@@ -1,5 +1,27 @@
 # Changelog
 
+## 1.4.2 — Theme persistence race, sidebar refinements, OIDC release fix
+
+Patch on the 1.4 line. No breaking API changes.
+
+- **Theme preference persistence is serialized per slot.** `LxThemeController`
+  now queues writes per storage slot, so two concurrent `save`/`load` calls can
+  no longer interleave and leave a stale theme behind. The queue is finished
+  cleanly on `dispose()`.
+- **Sidebar, shell and button alignment refinements.** `LxSidebar` was
+  restructured for the compact/expanded layouts, `LxShell` route matching was
+  tightened, and `LxButton` label alignment is consistent across sizes.
+- **Goldens regenerated** after the widget refinements; navigation-shell and
+  general-widget tests were added to cover the new behaviour.
+- **Release workflow authenticates through OIDC again.** `subosito/flutter-action`
+  installs the Flutter SDK but does not exchange the GitHub OIDC token for a
+  pub.dev credential, so `dart pub publish` fell back to the interactive
+  browser login and waited for hours. The publish job now runs
+  `dart-lang/setup-dart@v1` first, which requests the ID token with the
+  `https://pub.dev` audience, exports `PUB_TOKEN`, and registers it with the
+  pub client. The job also has a 20-minute timeout so a credential problem
+  fails fast instead of hanging.
+
 ## 1.4.1 — Performance budget and brand alignment
 
 Patch on the 1.4.0 line. No API changes, no new components.

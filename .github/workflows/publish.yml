@@ -38,6 +38,10 @@ jobs:
   publish:
     name: Publish logixa_design_system
     runs-on: ubuntu-latest
+    # A credential problem must fail fast. Without an explicit OIDC exchange
+    # `dart pub publish` falls back to the interactive browser login and waits
+    # for up to six hours; the job timeout turns that into a quick failure.
+    timeout-minutes: 20
     environment:
       name: flutter-release
       url: https://pub.dev/packages/logixa_design_system
@@ -48,6 +52,16 @@ jobs:
       - uses: actions/checkout@v4
         with:
           ref: ${{ github.event_name == 'workflow_dispatch' && inputs.ref || github.ref }}
+      # `subosito/flutter-action` installs the SDK but does not exchange the
+      # GitHub OIDC token for a pub.dev credential. `dart-lang/setup-dart`
+      # does: it requests an ID token with the `https://pub.dev` audience,
+      # exports it for the pub client, and registers it so `dart pub publish`
+      # authenticates non-interactively. Without this step `dart pub publish`
+      # asks for an interactive Google authorization and hangs until the job
+      # is cancelled.
+      - uses: dart-lang/setup-dart@v1
+        with:
+          sdk: '3.14.3'
       - uses: subosito/flutter-action@v2
         with:
           flutter-version: '3.50.3'
